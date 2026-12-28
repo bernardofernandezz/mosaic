@@ -187,7 +187,7 @@ func (d *daemon) finish(server *http.Server, served chan error) error {
 	}
 	now := time.Now().UTC()
 	d.note(now, agent.EventDaemonStopped, "", "daemon stopped")
-	d.record(ctx, now, true)
+	d.record(context.Background(), now, true) // a slow client may have used up the time above
 	return err
 }
 

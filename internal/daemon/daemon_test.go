@@ -164,7 +164,15 @@ func TestSilentClientDoesNotDisturbTheEnd(t *testing.T) {
 			t.Errorf("the daemon reported an error: %v", err)
 		}
 	case <-time.After(10 * time.Second):
-		t.Error("the daemon did not stop")
+		t.Fatal("the daemon did not stop")
+	}
+	store, err := storage.Open(t.Context(), filepath.Join(dir, "mosaic.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if last, err := store.Events(t.Context(), "", 1); err != nil || len(last) != 1 || last[0].Kind != agent.EventDaemonStopped {
+		t.Errorf("last event %+v (%v), want the end of the daemon", last, err)
 	}
 }
 
