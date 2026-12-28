@@ -141,6 +141,7 @@ func TestHistoryWhenTheClockIsSetBack(t *testing.T) {
 	d := newDaemon(t)
 	future := time.Now().Add(time.Hour)
 	d.recorded, d.enforced = future, future
+	d.note(time.Now(), agent.EventDaemonStarted, "", "daemon started") // no agent has to run for this test
 	d.scan(t.Context())
 	if !d.recorded.Before(future) || !d.enforced.Before(future) {
 		t.Errorf("nothing happened: last recorded %v, retention enforced %v", d.recorded, d.enforced)
