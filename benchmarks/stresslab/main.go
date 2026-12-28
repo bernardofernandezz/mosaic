@@ -38,7 +38,7 @@ const (
 const programName = "stress-agent"
 
 type options struct {
-	mode     string
+	modes    []string
 	agents   int
 	duration time.Duration
 	runs     int
@@ -55,12 +55,13 @@ func main() {
 		runBurst()
 	default:
 		var o options
-		flag.StringVar(&o.mode, "mode", "baseline", "baseline or observed")
+		mode := flag.String("mode", "baseline,observed", "baseline, observed, or both separated by a comma")
 		flag.IntVar(&o.agents, "agents", 8, "synthetic agents at the same time")
 		flag.DurationVar(&o.duration, "duration", 60*time.Second, "length of one run, at least 20s")
 		flag.IntVar(&o.runs, "runs", 3, "repetitions")
 		flag.StringVar(&o.mosaic, "mosaic", "", "mosaic program to measure (default: build it from this repository)")
 		flag.Parse()
+		o.modes = strings.Split(*mode, ",")
 		check(lab(context.Background(), o, os.Stdout))
 	}
 }
@@ -79,11 +80,16 @@ type metric struct {
 }
 
 func lab(ctx context.Context, o options, out io.Writer) error {
+	for _, mode := range o.modes {
+		switch mode {
+		case "baseline", "observed":
+		case "limited", "managed":
+			return fmt.Errorf("mode %q needs MOSAIC v0.2.0, which does not exist yet", mode)
+		default:
+			return fmt.Errorf("unknown mode %q. Use baseline or observed", mode)
+		}
+	}
 	switch {
-	case o.mode == "limited" || o.mode == "managed":
-		return fmt.Errorf("mode %q needs MOSAIC v0.2.0, which does not exist yet", o.mode)
-	case o.mode != "baseline" && o.mode != "observed":
-		return fmt.Errorf("unknown mode %q. Use baseline or observed", o.mode)
 	case o.duration < (quiet+2)*period:
 		return fmt.Errorf("a run needs at least %v", (quiet+2)*period)
 	case o.agents < 1 || o.runs < 1:
@@ -98,7 +104,7 @@ func lab(ctx context.Context, o options, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	if o.mode == "observed" && o.mosaic == "" {
+	if slices.Contains(o.modes, "observed") && o.mosaic == "" {
 		o.mosaic = filepath.Join(dir, "mosaic"+filepath.Ext(program))
 		build := exec.CommandContext(ctx, "go", "build", "-trimpath", "-o", o.mosaic, "github.com/bernardofernandezz/mosaic/cmd/mosaic")
 		build.Env = append(os.Environ(), "CGO_ENABLED=0")
@@ -106,16 +112,26 @@ func lab(ctx context.Context, o options, out io.Writer) error {
 			return fmt.Errorf("build mosaic: %w\n%s", err, output)
 		}
 	}
-	var runs [][]metric
+	// The modes take turns, so that whatever else happens on the machine affects them equally.
+	runs := map[string][][]metric{}
 	for i := range o.runs {
-		home := filepath.Join(dir, "home"+strconv.Itoa(i))
-		result, err := run(ctx, o, program, home)
-		if err != nil {
-			return fmt.Errorf("run %d: %w", i+1, err)
+		for _, mode := range o.modes {
+			result, err := run(ctx, o, mode, program, filepath.Join(dir, "home"+strconv.Itoa(i)))
+			if err != nil {
+				return fmt.Errorf("run %d of %s: %w", i+1, mode, err)
+			}
+			runs[mode] = append(runs[mode], result)
 		}
-		runs = append(runs, result)
 	}
-	return report(out, o, runs)
+	e := platform.ReadEnvironment()
+	fmt.Fprintf(out, "%s %s, %s, %s, %d CPUs. %d agents, %v per run, %d runs per mode\n",
+		e.OS, e.Version, e.Kind, e.Arch, runtime.NumCPU(), o.agents, o.duration, o.runs)
+	for _, mode := range o.modes {
+		if err := report(out, mode, runs[mode]); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // copySelf gives this program the name that marks a synthetic agent.
@@ -142,9 +158,9 @@ type synthetic struct {
 	stdout *strings.Builder
 }
 
-func run(ctx context.Context, o options, program, home string) ([]metric, error) {
+func run(ctx context.Context, o options, mode, program, home string) ([]metric, error) {
 	var observer *observer
-	if o.mode == "observed" {
+	if mode == "observed" {
 		var err error
 		if observer, err = startObserver(ctx, o.mosaic, home); err != nil {
 			return nil, err
@@ -350,11 +366,8 @@ func (d *observer) kill() {
 }
 
 // report prints a table for BENCHMARKS.md.
-func report(out io.Writer, o options, runs [][]metric) error {
-	e := platform.ReadEnvironment()
-	fmt.Fprintf(out, "%s %s, %s, %s, %d CPUs, %d agents, %d runs of %v\n\n",
-		e.OS, e.Version, e.Kind, e.Arch, runtime.NumCPU(), o.agents, len(runs), o.duration)
-	fmt.Fprintf(out, "| Mode `%s` | Median | Lowest | Highest |\n| --- | ---: | ---: | ---: |\n", o.mode)
+func report(out io.Writer, mode string, runs [][]metric) error {
+	fmt.Fprintf(out, "\n| Mode `%s` | Median | Lowest | Highest |\n| --- | ---: | ---: | ---: |\n", mode)
 	for i, m := range runs[0] {
 		var values []float64
 		for _, r := range runs {
