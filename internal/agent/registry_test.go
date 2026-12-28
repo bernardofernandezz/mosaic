@@ -504,3 +504,24 @@ func TestScriptName(t *testing.T) {
 		}
 	}
 }
+
+// The daemon runs for weeks, so what ended must not stay in memory.
+func TestNothingIsKeptForever(t *testing.T) {
+	m := newMachine(t)
+	m.start(1, 0, "init")
+	for i := range 20 {
+		agent, shell, server := 100+3*i, 101+3*i, 102+3*i
+		m.start(agent, 1, "claude")
+		m.start(shell, agent, "bash")
+		m.start(server, shell, "node server.js")
+		m.scan()
+		m.end(agent) // the other two are leftovers now
+		m.scan()
+		m.end(shell, server)
+		m.scan()
+	}
+	if r := m.registry; len(r.agents)+len(r.owners) != 0 || len(r.cpu.before) != 1 {
+		t.Errorf("only init is left, but the registry keeps %d agents, %d owners and %d CPU records",
+			len(r.agents), len(r.owners), len(r.cpu.before))
+	}
+}
