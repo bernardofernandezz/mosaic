@@ -81,8 +81,10 @@ A PID is a slot that the system reuses, so it never identifies anything on its o
 
 ## 4. Discovery
 
-Matching looks at the **program name**: the base name of `argv[0]` or the kernel's short name, without
-`.exe`. When the program is an interpreter (`node`, `bun`, `deno`, `python`), the script name is used.
+Matching looks at the **program name**: the base name of `argv[0]`, without `.exe`. When the program is
+an interpreter (`node`, `bun`, `deno`, `python`), the script name is used. Some programs replace `argv[0]`
+with their whole command line, for example `npm exec server --key=…`. If it contains spaces, the name is
+the first word of the kernel's short name, so that no argument is ever part of a name.
 
 It does not look at the executable path or at the rest of the command line. Both were tried on a live
 machine and both invent agents ([RESEARCH.md, section 5](docs/RESEARCH.md)). On Windows a match must
@@ -301,6 +303,7 @@ covered in [BENCHMARKS.md](BENCHMARKS.md).
 - Orphans that existed before the daemon started cannot be linked to their agent, except through an
   owned cgroup.
 - An agent that starts and exits between two scans is not seen.
+- The daemon does not start by itself. After a logout or a reboot, run `mosaic daemon start` again.
 - On Windows the project directory is unknown and the CPU time of short-lived children is missed.
 - Work an agent hands to a container or to a remote machine is not attributed to it.
 - MOSAIC does not know whether an agent is working or waiting. That needs v0.1.0.

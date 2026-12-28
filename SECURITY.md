@@ -60,7 +60,8 @@ stay as they are and are not checked.
 
 **Never stored, logged or returned by the API:** command lines, environment variables, prompts, model output,
 credentials, and the contents of provider files. Command lines are read to recognise an agent and then
-dropped, because prompts and keys are often passed as arguments.
+dropped, because prompts and keys are often passed as arguments. The name of a process is stored, and it is
+taken in a way that cannot include its arguments.
 
 Nothing leaves the machine. MOSAIC has no telemetry, no update check and no network client.
 

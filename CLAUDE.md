@@ -81,6 +81,8 @@ names. No interface is needed, because a binary contains one of them.
 - Read the start time again after a slow read, and discard the result if it changed.
 - PSS (`smaps_rollup`) costs about 100 times more than `stat`. Read it for agent processes only.
 - `cutime` and `cstime` hold the CPU of finished children. The accounting depends on them.
+- `argv[0]` can hold a whole command line, secrets included (`npm exec server --key=…`). Names come from
+  `programName`, never from `argv[0]` directly.
 - WSL2 is reported as `wsl2`. Its numbers describe a virtual machine.
 
 **Windows**
@@ -123,7 +125,7 @@ table is in [ARCHITECTURE.md](ARCHITECTURE.md#1-components), and `depguard` in `
 - **[hard]** A test only signals processes it started and only writes to `t.TempDir()`.
 
 ```sh
-make check          # what CI runs: format, vet, lint, tests with -race, both builds
+make check          # what CI runs: format, vet, lint, tests with -race, vulnerabilities, both builds
 make test-windows   # from WSL2: builds the Windows test binaries and runs them natively on the host
 ```
 
@@ -229,4 +231,6 @@ Things that cost previous sessions time:
 - You are probably running inside a cgroup that another supervisor made for you. Your own processes show up in the
   results of `mosaic discover`. That is correct.
 - A daemon started by hand from your shell dies with your session. `mosaic daemon start` avoids that.
+- The path of a Unix socket is limited to 107 bytes. A `MOSAIC_HOME` deep inside a scratch directory fails.
+  Use `mktemp -d`.
 - Codex and OpenCode were never tested with the real programs, only with stand-ins of the same name.
