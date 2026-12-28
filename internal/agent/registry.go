@@ -268,6 +268,11 @@ func (r *Registry) measure(now time.Time, t table, owners map[platform.Identity]
 		if a == nil {
 			continue
 		}
+		// First, because the process can be gone when its memory is read. Its time still counts.
+		used[id] += spent[p.Identity]
+		if a.fresh {
+			a.cpu += p.CPU + p.ReapedCPU
+		}
 		member := Member{
 			Identity: p.Identity, Parent: p.Parent, Name: p.Name,
 			StartedAt: p.StartedAt, Zombie: p.Zombie, CPUSeconds: p.CPU.Seconds(),
@@ -288,10 +293,6 @@ func (r *Registry) measure(now time.Time, t table, owners map[platform.Identity]
 			member.Memory = memory
 		}
 		a.members = append(a.members, member)
-		used[id] += spent[p.Identity]
-		if a.fresh {
-			a.cpu += p.CPU + p.ReapedCPU
-		}
 	}
 	for id, a := range r.agents {
 		u := usage[id]

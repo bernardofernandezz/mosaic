@@ -505,6 +505,35 @@ func TestScriptName(t *testing.T) {
 	}
 }
 
+// A process can end after the table was read and before its memory is. Its time still counts.
+func TestCPUOfAProcessThatEndsDuringTheScan(t *testing.T) {
+	m := newMachine(t)
+	root := m.start(100, 1, "claude")
+	m.scan()
+	m.start(101, 100, "go").CPU = 4 * time.Second
+	m.broken[101] = platform.ErrGone
+	m.scan()
+	m.end(101)
+	root.ReapedCPU = 5 * time.Second // it used one more second until its end
+	m.scan()
+	if got := m.registry.Agents()[0].Usage.CPUSeconds; got != 5 {
+		t.Errorf("the agent used %v seconds, want 5", got)
+	}
+}
+
+// The rate is unknown after the clock was set back, but the time was used all the same.
+func TestCPUWhenTheClockIsSetBack(t *testing.T) {
+	m := newMachine(t)
+	root := m.start(100, 1, "claude")
+	m.scan()
+	root.CPU = 3 * time.Second
+	m.now = m.now.Add(-time.Hour)
+	m.scan()
+	if u := m.registry.Agents()[0].Usage; u.CPUSeconds != 3 || u.CPUPercent != nil {
+		t.Errorf("%v seconds, rate %v, want 3 seconds and no rate", u.CPUSeconds, u.CPUPercent)
+	}
+}
+
 // The daemon runs for weeks, so what ended must not stay in memory.
 func TestNothingIsKeptForever(t *testing.T) {
 	m := newMachine(t)

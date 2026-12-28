@@ -22,7 +22,8 @@ type cpuRecord struct {
 }
 
 // advance returns the time used by each living process since the previous call. Both results are
-// zero at the first call, because a total since the start of a process is not a rate.
+// zero at the first call, because a total since the start of a process is not a rate. If the clock
+// was set back, elapsed is not positive.
 func (m *cpuMeter) advance(now time.Time, t table) (spent map[platform.Identity]time.Duration, elapsed time.Duration) {
 	records := make(map[platform.Identity]cpuRecord, len(t))
 	for _, p := range t {
@@ -34,7 +35,7 @@ func (m *cpuMeter) advance(now time.Time, t table) (spent map[platform.Identity]
 	}
 	before, at := m.before, m.at
 	m.before, m.at = records, now
-	if before == nil || !now.After(at) {
+	if before == nil {
 		return nil, 0
 	}
 
