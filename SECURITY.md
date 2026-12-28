@@ -19,9 +19,12 @@ processes, so `doctor` warns about it.
 
 | Resource | Access |
 | --- | --- |
-| `/proc/<pid>`, `/proc/pressure`, `/sys/fs/cgroup` | Read |
-| Windows processes | `PROCESS_QUERY_LIMITED_INFORMATION`. Never `PROCESS_VM_READ`, `PROCESS_TERMINATE` or `SeDebugPrivilege` |
+| `/proc`, `/sys/fs/cgroup` | Read |
+| The systemd manager of your user | Ask it to start the daemon |
+| Windows processes | `PROCESS_QUERY_LIMITED_INFORMATION`, and `TOKEN_QUERY` to learn whose process it is. Never `PROCESS_VM_READ`, `PROCESS_TERMINATE` or `SeDebugPrivilege` |
+| Windows: the executable of a program that could be an agent | Read its header, to tell console programs from desktop apps |
 | The state directory | Read and write |
+| The configuration file | Read |
 | Provider data directories | Read names and sizes, only when you run `storage status` |
 
 Later versions will add operations that change processes. Each one will be listed here, will be off by
@@ -51,8 +54,8 @@ Not protected against:
 
 ## What is stored
 
-In the state directory: integration name, executable path, project directory, PID and
-start time, resource measurements, and events such as "agent exited".
+In the state directory: integration name, executable path, project directory, PID and start time, resource
+measurements, and events such as "agent exited". An event can name a process that the agent left behind.
 
 Only you can read it. On Linux MOSAIC refuses a directory that is open to others. On Windows it sets the
 permissions when it creates the directory. If you point `MOSAIC_HOME` to one that exists, its permissions
@@ -60,8 +63,8 @@ stay as they are and are not checked.
 
 **Never stored, logged or returned by the API:** command lines, environment variables, prompts, model output,
 credentials, and the contents of provider files. Command lines are read to recognise an agent and then
-dropped, because prompts and keys are often passed as arguments. The name of a process is stored, and it is
-taken in a way that cannot include its arguments.
+dropped, because prompts and keys are often passed as arguments. The name of a process is taken in a way that
+cannot include its arguments.
 
 Nothing leaves the machine. MOSAIC has no telemetry, no update check and no network client.
 
