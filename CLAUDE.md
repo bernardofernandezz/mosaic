@@ -122,6 +122,8 @@ table is in [ARCHITECTURE.md](ARCHITECTURE.md#1-components), and `depguard` in `
 - Platform code: against child processes that the test starts.
 - Commands and daemon: end to end, in `internal/cli`, with stand-in agents and a private `MOSAIC_HOME`.
 - Wait for conditions with a deadline. No fixed sleeps, no retries for a flaky test.
+- A test that writes a program and starts it holds `syscall.ForkLock` while it writes, as `startAgents` does.
+  Otherwise a parallel test can keep the file open, and Linux answers "text file busy".
 - **[hard]** A test only signals processes it started and only writes to `t.TempDir()`.
 
 ```sh
