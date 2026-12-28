@@ -67,6 +67,7 @@ that says what the operation does. Then update the table in [ARCHITECTURE.md](AR
 1. Move the entries under `Unreleased` in [CHANGELOG.md](CHANGELOG.md) to the new version.
 2. Tag the commit: `git tag -a v0.0.2 -m v0.0.2`. The version inside the binary comes from the tag. There is no
    version constant to edit.
-3. Push the tag. The release workflow builds both systems, writes checksums and publishes them.
+3. Push the tag. The release workflow runs the tests, builds both systems, and publishes the programs with
+   checksums and the licences of the libraries inside them.
 
 Builds are reproducible: the same commit, Go version and flags give the same bytes.

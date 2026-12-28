@@ -37,6 +37,6 @@ jobs:
         with:
           subject-path: dist/mosaic-*
       - name: Publish
-        run: gh release create "$GITHUB_REF_NAME" dist/mosaic-* dist/SHA256SUMS-* --verify-tag --notes-file notes.md
+        run: gh release create "$GITHUB_REF_NAME" dist/mosaic-* dist/SHA256SUMS-* dist/LICENSES-* --verify-tag --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}

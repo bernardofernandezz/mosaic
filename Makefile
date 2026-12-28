@@ -41,7 +41,8 @@ test-windows:
 	done; exit $$failed
 
 # Needs a clean checkout of a tag, because the version comes from Git. The same commit and the same
-# Go version give the same bytes.
+# Go version give the same bytes. The libraries inside the programs require that their licences come
+# along, so those are collected from what the finished programs contain (LICENSE… or COPYING…).
 release:
 	@tag=$$(git describe --exact-match --tags) || { echo "this commit has no tag"; exit 1; }; \
 	test -z "$$(git status --porcelain)" || { echo "the checkout has changes"; exit 1; }; \
@@ -51,4 +52,10 @@ release:
 		CGO_ENABLED=0 GOOS=$$system GOARCH=amd64 $(GO) build -trimpath -buildvcs=true -ldflags="-s -w" \
 			-o "dist/mosaic-$$tag-$$system-amd64$$suffix" ./cmd/mosaic || exit 1; \
 	done; \
+	{ cat LICENSE; \
+	for module in $$($(GO) version -m dist/mosaic-$$tag-* | awk '$$1 == "dep" { print $$2 }' | sort -u); do \
+		printf '\n======== %s ========\n\n' "$$module"; \
+		cat "$$($(GO) list -m -f '{{.Dir}}' "$$module")"/[LC][IO][CP][EY]* || exit 1; \
+	done; \
+	printf '\n======== Go ========\n\n'; cat "$$($(GO) env GOROOT)/LICENSE"; } > "dist/LICENSES-$$tag.txt" || exit 1; \
 	cd dist && sha256sum "mosaic-$$tag-linux-amd64" "mosaic-$$tag-windows-amd64.exe" | tee "SHA256SUMS-$$tag"
