@@ -105,10 +105,6 @@ func (m *machine) want(lines ...string) []Agent {
 	return agents
 }
 
-func itoa(n int) string {
-	return strings.TrimLeft(string([]byte{byte('0' + n/100%10), byte('0' + n/10%10), byte('0' + n%10)}), "0")
-}
-
 func TestOnlyProgramNamesMakeAnAgent(t *testing.T) {
 	m := newMachine(t)
 	m.start(1, 0, "systemd")

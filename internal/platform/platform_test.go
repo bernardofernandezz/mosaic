@@ -10,6 +10,7 @@ import (
 	"runtime"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -31,7 +32,7 @@ func TestMain(m *testing.M) {
 		runtime.KeepAlive(block)
 	case "spin": // use one CPU until told to stop
 		go func() {
-			for {
+			for { //nolint:staticcheck // using a whole CPU is the point
 			}
 		}()
 		fmt.Println("ready")
@@ -46,6 +47,19 @@ func TestMain(m *testing.M) {
 		_, _ = io.Copy(io.Discard, os.Stdin)
 	case "burn":
 		for end := time.Now().Add(300 * time.Millisecond); time.Now().Before(end); {
+		}
+	}
+}
+
+// ARCHITECTURE.md explains what each capability means on each system.
+func TestEveryCapabilityIsDocumented(t *testing.T) {
+	document, err := os.ReadFile("../../ARCHITECTURE.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range Capabilities() {
+		if !strings.Contains(string(document), "\n| `"+c.Name+"` |") {
+			t.Errorf("ARCHITECTURE.md does not list %q", c.Name)
 		}
 	}
 }

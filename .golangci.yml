@@ -1,0 +1,94 @@
+version: "2"
+
+linters:
+  # The standard set (errcheck, govet, ineffassign, staticcheck, unused), and:
+  enable:
+    - bodyclose
+    - depguard
+    - errorlint
+    - gosec
+    - misspell
+    - nolintlint
+    - rowserrcheck
+    - sqlclosecheck
+    - unconvert
+  exclusions:
+    # Closing a file that was only read, and printing to a terminal, have no useful error. Where a
+    # failed Close loses data, the code joins the error.
+    presets: [std-error-handling]
+    rules:
+      - path: (_test\.go|^benchmarks/)
+        linters: [gosec]
+  settings:
+    errcheck:
+      exclude-functions: [golang.org/x/sys/windows.CloseHandle]
+    gosec:
+      excludes:
+        - G104 # unhandled errors: errcheck does the same and knows the exceptions above
+        - G103 # unsafe: the Windows API needs it
+        - G115 # integer conversion: PIDs, clock ticks and sizes that fit by definition
+        - G204 # starting a program from a variable: the daemon starts itself
+        - G304 # opening a path from a variable: reading /proc and the state directory is the job
+        - G703 # the same, by taint analysis
+    # The table in ARCHITECTURE.md, section 1. Whatever is not listed is forbidden.
+    depguard:
+      rules:
+        platform:
+          list-mode: strict
+          files: ["**/internal/platform/*.go"]
+          allow: [$gostd, golang.org/x/sys]
+        agent:
+          list-mode: strict
+          files: ["**/internal/agent/*.go"]
+          allow: [$gostd, github.com/bernardofernandezz/mosaic/internal/platform]
+          deny:
+            - {pkg: net, desc: the agent package performs no I/O}
+            - {pkg: os/exec, desc: the agent package performs no I/O}
+            - {pkg: database/sql, desc: the agent package performs no I/O}
+        storage:
+          list-mode: strict
+          files: ["**/internal/storage/*.go"]
+          allow:
+            - $gostd
+            - modernc.org/sqlite
+            - github.com/bernardofernandezz/mosaic/internal/agent
+            - github.com/bernardofernandezz/mosaic/internal/platform
+        ipc:
+          list-mode: strict
+          files: ["**/internal/ipc/*.go"]
+          allow: [$gostd, golang.org/x/sys, github.com/Microsoft/go-winio]
+        config:
+          list-mode: strict
+          files: ["**/internal/config/*.go"]
+          allow: [$gostd, github.com/BurntSushi/toml, github.com/bernardofernandezz/mosaic/internal/agent]
+        api:
+          list-mode: strict
+          files: ["**/internal/api/*.go"]
+          allow:
+            - $gostd
+            - github.com/bernardofernandezz/mosaic/internal/agent
+            - github.com/bernardofernandezz/mosaic/internal/ipc
+            - github.com/bernardofernandezz/mosaic/internal/platform
+        daemon:
+          list-mode: strict
+          files: ["**/internal/daemon/*.go"]
+          allow: [$gostd, golang.org/x/sys, github.com/bernardofernandezz/mosaic/internal]
+          deny:
+            - {pkg: github.com/bernardofernandezz/mosaic/internal/cli, desc: imports point downwards}
+        cli:
+          list-mode: strict
+          files: ["**/internal/cli/*.go"]
+          allow: [$gostd, golang.org/x/sys, github.com/spf13/cobra, github.com/bernardofernandezz/mosaic/internal]
+          deny:
+            - {pkg: github.com/bernardofernandezz/mosaic/internal/storage, desc: only the daemon opens the database}
+        main:
+          list-mode: strict
+          files: ["**/cmd/mosaic/*.go"]
+          allow: [$gostd, github.com/bernardofernandezz/mosaic/internal/cli]
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+formatters:
+  enable: [gofmt]
