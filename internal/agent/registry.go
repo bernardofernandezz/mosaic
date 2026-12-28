@@ -85,7 +85,7 @@ type Registry struct {
 	matcher matcher
 	self    int
 	agents  map[string]*tracked
-	// owners remembers to which agent a process belongs after its parent has died.
+	// owners remembers to which agent a process belonged, for when its parent has died.
 	owners map[platform.Identity]string
 	cpu    cpuMeter
 }
@@ -158,19 +158,20 @@ func (r *Registry) assign(t table, now time.Time, started *[]string) map[platfor
 		if p.PID == r.self {
 			return ""
 		}
-		owner := r.owners[p.Identity]
+		parent, owner := t.parent(p), ""
+		if parent != nil {
+			owner = ownerOf(parent)
+		}
 		if owner == "" {
-			if parent := t.parent(p); parent != nil {
-				owner = ownerOf(parent)
-			}
+			owner = r.owners[p.Identity] // an orphan still belongs to its agent
 		}
 		id := r.idOf(p.Identity)
 		if r.agents[id] != nil {
 			owner = id
 		} else if name := r.matcher.match(p); name != "" && !p.Zombie {
-			// A launcher and the program it starts are one agent, as long as the launcher lives.
-			around := r.agents[owner]
-			if around == nil || around.Integration != name || !t.alive(around.Process) {
+			// A launcher starts its program directly, and both are one agent. An agent that runs
+			// another one of its own kind does so through a shell.
+			if owner == "" || parent == nil || r.matcher.match(parent) != name {
 				r.agents[id] = r.begin(id, name, p, owner, now)
 				*started = append(*started, id)
 				owner = id

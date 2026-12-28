@@ -90,11 +90,12 @@ also be a console program, because desktop apps share the names of the CLIs.
 
 Assignment, in order:
 
-1. A process that matches an integration starts an agent, unless its nearest agent ancestor belongs to
-   the same integration. Then it is part of that agent, like a launcher and the program it starts.
-2. An agent of another integration below it becomes a **nested agent** with its own ID and a link to
-   its parent. Its processes count for the nested agent only.
-3. Every other process belongs to its nearest agent ancestor.
+1. A process that matches an integration starts an agent, unless its direct parent matches the same
+   integration. Then both are one agent: a launcher and the program it starts.
+2. An agent below another agent is a **nested agent** with its own ID and a link to its parent. Its
+   processes count for the nested agent only. Both can be of the same kind, because an agent runs
+   another one through a shell.
+3. Every other process belongs to the agent of its parent.
 4. Ownership is remembered. If the parent dies, the orphan still belongs to its agent.
 5. On Linux, an agent that is the first process of its cgroup and the only agent in it owns that
    cgroup. All processes in it belong to the agent, and the cgroup's own counters can be reported.
@@ -288,7 +289,8 @@ covered in [BENCHMARKS.md](BENCHMARKS.md).
 
 - Linux and Windows only. There is no macOS implementation.
 - Processes of other users are not visible, including what an agent starts with `sudo`.
-- An agent started by an agent of the same integration counts as part of it.
+- An agent that starts another one of the same kind directly, without a shell in between, looks like a
+  launcher. Both count as one.
 - Orphans that existed before the daemon started cannot be linked to their agent, except through an
   owned cgroup.
 - An agent that starts and exits between two scans is not seen.

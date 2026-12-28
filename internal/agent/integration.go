@@ -32,6 +32,23 @@ type Features struct {
 	Resume     bool `json:"resume"`
 }
 
+// String lists what is available.
+func (f Features) String() string {
+	var names []string
+	for _, feature := range []struct {
+		name string
+		has  bool
+	}{
+		{"discovery", f.Discovery}, {"usage", f.Usage}, {"storage", f.Storage}, {"session", f.Session},
+		{"activity", f.Activity}, {"checkpoint", f.Checkpoint}, {"resume", f.Resume},
+	} {
+		if feature.has {
+			names = append(names, feature.name)
+		}
+	}
+	return strings.Join(names, ", ")
+}
+
 // Integration is what MOSAIC knows about one kind of agent. At the observable level it is only data.
 type Integration struct {
 	Name     string   `json:"name"`

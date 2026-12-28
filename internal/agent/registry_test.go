@@ -155,15 +155,31 @@ func TestLauncherAndProgramAreOneAgent(t *testing.T) {
 	m := newMachine(t)
 	m.start(100, 1, "node /usr/bin/codex.js")
 	m.start(101, 100, "codex")
+	m.start(102, 101, "codex worker")
+	m.start(103, 101, "cargo test")
 	m.scan()
-	m.want("codex running 100 101")
+	m.want("codex running 100 101 102 103")
 
-	// If only the launcher ends, the program is still a running agent, not a leftover.
+	// If only the launcher ends, the program is still a running agent and keeps what it started.
 	m.end(100)
 	changes := m.scan()
-	m.want("codex running 101")
+	m.want("codex running 101 102 103")
 	if len(changes.Started) != 1 || len(changes.Exited) != 1 {
 		t.Errorf("changes = %+v", changes)
+	}
+}
+
+// An agent that runs another one of its own kind does so through a shell.
+func TestNestedAgentOfTheSameKind(t *testing.T) {
+	m := newMachine(t)
+	m.start(100, 1, "claude")
+	m.start(101, 100, "zsh -c claude")
+	m.start(102, 101, "claude -p")
+	m.start(103, 102, "make")
+	m.scan()
+	agents := m.want("claude-code running 100 101", "claude-code running 102 103")
+	if agents[1].ParentID == nil || *agents[1].ParentID != agents[0].ID {
+		t.Errorf("parent = %v, want %s", agents[1].ParentID, agents[0].ID)
 	}
 }
 
