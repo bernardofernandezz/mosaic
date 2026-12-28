@@ -128,7 +128,7 @@ measured, `unmeasured_processes` is above zero and the totals are lower bounds.
 misses those. Linux adds the CPU time of a finished child to the parent that waited for it, so MOSAIC
 counts own time plus reaped time over the live processes, and subtracts what it had already counted for
 a child that has just finished. Windows has no such counter outside a job, so `cpu.usage` is reported as
-`partial` there. 100% means one full CPU.
+`partial` there, and the command line calls the number a lower bound. 100% means one full CPU.
 
 **Host.** Total and available memory, swap (Linux) or commit limit (Windows), CPU, and pressure. Linux
 reports PSI averages. Windows has a low-memory flag and nothing finer.
@@ -304,7 +304,9 @@ covered in [BENCHMARKS.md](BENCHMARKS.md).
   owned cgroup.
 - An agent that starts and exits between two scans is not seen.
 - The daemon does not start by itself. After a logout or a reboot, run `mosaic daemon start` again.
-- On Windows the project directory is unknown and the CPU time of short-lived children is missed.
+- On Windows the project directory is unknown.
+- On Windows the CPU time of children that end between two scans is missed. For an agent that mostly compiles
+  or runs tests, that is most of its CPU time ([BENCHMARKS.md](BENCHMARKS.md#results) has a number).
 - Work an agent hands to a container or to a remote machine is not attributed to it.
 - MOSAIC does not know whether an agent is working or waiting. That needs v0.1.0.
 

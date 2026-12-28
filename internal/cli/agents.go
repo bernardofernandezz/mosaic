@@ -176,6 +176,9 @@ func printUsage(out io.Writer, u agent.Usage) error {
 	if err := pairs(out, [][2]string{{"now", percent(u.CPUPercent) + " of one CPU"}, {"total", total.String()}}); err != nil {
 		return err
 	}
+	if cpuIsPartial() {
+		fmt.Fprintln(out, "children that ended between two scans are missing, so these numbers can be far too low")
+	}
 	if u.Zombies > 0 {
 		fmt.Fprintf(out, "\n%s ended and was never collected by its parent\n", plural(u.Zombies, "process", "processes"))
 	}
@@ -254,7 +257,7 @@ func (a *app) agentsHistory() *cobra.Command {
 
 func historyTable(samples []agent.Sample) *table {
 	measure, _ := samples[len(samples)-1].Memory.Main()
-	t := &table{header: []string{"TIME", ">" + measureTitle(measure), ">PEAK", ">CPU", ">PROCS"}}
+	t := &table{header: []string{"TIME", ">" + measureTitle(measure), ">PEAK", ">" + cpuTitle(), ">PROCS"}}
 	for i, s := range samples {
 		_, bytes := s.Memory.Main()
 		cpu := none

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -166,6 +167,21 @@ func measureTitle(measure string) string {
 	}
 }
 
+// cpuIsPartial reports whether CPU numbers are lower bounds, because the system does not tell the
+// time of children that have ended.
+func cpuIsPartial() bool {
+	return slices.ContainsFunc(platform.Capabilities(), func(c platform.Capability) bool {
+		return c.Name == "cpu.usage" && c.Platform != platform.Supported
+	})
+}
+
+func cpuTitle() string {
+	if cpuIsPartial() {
+		return "CPU AT LEAST"
+	}
+	return "CPU"
+}
+
 // mainMeasure returns the measure that this system offers, for the heading of an empty table too.
 func mainMeasure(agents []agent.Agent) string {
 	for _, a := range agents {
@@ -181,7 +197,7 @@ func mainMeasure(agents []agent.Agent) string {
 func agentTable(agents []agent.Agent, now time.Time, live bool) *table {
 	t := &table{header: []string{"ID", "AGENT", "STATE", ">PID", ">PROCS", ">" + measureTitle(mainMeasure(agents))}}
 	if live {
-		t.header = append(t.header, ">CPU")
+		t.header = append(t.header, ">"+cpuTitle())
 	}
 	t.header = append(t.header, ">AGE", "PROJECT")
 

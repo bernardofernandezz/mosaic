@@ -92,6 +92,9 @@ See every recorded agent with: mosaic agents list --all
 - An agent that another agent started is listed below it. Its memory is not part of the line above.
 - `running` and `exited` are phases. `leftover` is an agent that exited and still has processes.
 - Sizes are binary: KiB, MiB, GiB, with three significant digits. 100% CPU is one full CPU.
+- The CPU column is called `CPU AT LEAST` where the system does not tell the time of children that have ended,
+  which is the case on Windows. The same is true for `cpu_percent` and `cpu_seconds` in JSON. Scripts can read
+  it from `cpu.usage` in `mosaic doctor --json`.
 - Paths under the home directory start with `~`.
 - Text that comes from processes is cleaned of control characters before it is printed.
 - `monitor` uses the alternate screen, so the scrollback stays intact. Its numbers are as old as the last
