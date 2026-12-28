@@ -1,0 +1,6 @@
+/mosaic
+/mosaic.exe
+/dist/
+*.test
+*.test.exe
+*.out
