@@ -12,14 +12,15 @@ go build ./cmd/mosaic
 go test ./...
 ```
 
-`make` is a shortcut on Linux. On Windows use the `go` commands directly.
+`make` is a shortcut on Linux. On Windows use the `go` commands directly. The first `make lint` compiles the
+linter, which takes a few minutes.
 
 | Task | Command |
 | --- | --- |
 | Everything CI checks | `make check` |
 | Tests with the race detector (needs a C compiler) | `go test -race ./...` |
-| Static analysis | `golangci-lint run` |
-| Known vulnerabilities | `go run golang.org/x/vuln/cmd/govulncheck@latest ./...` |
+| Static analysis for both systems | `make lint` |
+| Known vulnerabilities | `make vulnerabilities` |
 | Windows tests from WSL2, run natively on the host | `make test-windows` |
 
 To try a build without touching your own data, set `MOSAIC_HOME` to an empty directory.
@@ -52,8 +53,8 @@ Both systems matter equally. If you could test only one of them, say so in the p
 
 ## Recipes
 
-**Add an integration.** If a list of program names is enough, add one entry to `internal/agent/provider.go`, a
-line to its test, and the documentation of the names you used. Verify the real process name on a running
+**Add an integration.** If a list of program names is enough, add one entry to `BuiltIn` in
+`internal/agent/integration.go`, a line to its test, and the documentation of the names you used. Verify the real process name on a running
 agent, on both systems if you can. Do not add a branch on the provider's name anywhere else.
 
 **Add a capability.** Add it to both files in `internal/platform/capability_*.go`, with a probe and a sentence

@@ -91,7 +91,8 @@ also be a console program, because desktop apps share the names of the CLIs.
 Assignment, in order:
 
 1. A process that matches an integration starts an agent, unless its direct parent matches the same
-   integration. Then both are one agent: a launcher and the program it starts.
+   integration. Then both are one agent: a launcher and the program it starts. If the launcher ends
+   first, the program continues as a new run.
 2. An agent below another agent is a **nested agent** with its own ID and a link to its parent. Its
    processes count for the nested agent only. Both can be of the same kind, because an agent runs
    another one through a shell.
@@ -156,23 +157,27 @@ Each capability carries two separate answers and a sentence:
 | Capability | Linux | Windows | v0.0.1 |
 | --- | --- | --- | --- |
 | `process.discovery` | supported | supported | used |
-| `process.scripts` | supported | partial, undocumented system query | used |
-| `process.project` | supported | unsupported | used |
+| `process.scripts` | supported | partial: undocumented system query | used |
+| `process.project` | supported | unsupported | used on Linux |
 | `memory.resident` | supported | supported | used |
-| `memory.proportional` | supported | unsupported | used |
-| `memory.private` | supported | depends on the Windows build | used |
-| `memory.commit` | unsupported | supported | used |
-| `memory.group` | with cgroup v2 | only for processes in a job | used on Linux |
-| `cpu.usage` | supported | partial | used |
-| `pressure` | with PSI | partial | used |
-| `limit.memory.soft` | needs delegation and swap | unsupported | not used |
-| `limit.memory.hard` | needs delegation; kills | allocation fails | not used |
-| `limit.cpu` | needs delegation | supported | not used |
-| `limit.processes` | needs delegation; counts threads | supported | not used |
-| `freeze` | supported; frees nothing | unsupported | not used |
-| `reclaim` | supported; needs swap | partial, trims the working set | not used |
-| `terminate.group` | supported | supported | not used |
-| `agent.checkpoint`, `agent.resume` | no integration offers it yet | same | not used |
+| `memory.proportional` | from Linux 4.14 | unsupported | used on Linux |
+| `memory.private` | from Linux 4.14 | from Windows 10 22H2 | used |
+| `memory.commit` | unsupported | supported | used on Windows |
+| `memory.swap` | from Linux 4.14 | unsupported | used on Linux |
+| `memory.group` | with cgroup v2 | partial: only for processes in a job | used on Linux |
+| `cpu.usage` | supported | partial: misses short-lived children | used |
+| `pressure` | with PSI | partial: one low-memory signal | used |
+| `storage.usage` | supported | supported | used |
+| `limit.memory.soft` | with delegation; partial without swap | unsupported | not used |
+| `limit.memory.hard` | with delegation; kills | supported; the allocation fails | not used |
+| `limit.cpu` | with delegation | supported | not used |
+| `limit.processes` | with delegation; counts threads | supported | not used |
+| `freeze` | with delegation; frees nothing | unsupported | not used |
+| `reclaim` | with delegation; partial without swap | partial: trims the working set | not used |
+| `terminate.group` | with delegation | supported | not used |
+
+"With delegation" means cgroup v2 and a systemd user manager that may use the controller. What an
+integration can do is a different question, answered by its features (section 7).
 
 WSL2 is Linux with its own name in the output (`environment: "wsl2"`) and its own notes: the numbers
 describe the virtual machine, and agents on the Windows side are invisible.
@@ -197,7 +202,9 @@ data_dirs = ["~/.aider"]
 
 Rules for every integration, at every level:
 
-1. It **declares** its features. Core code reads the declaration and never tests the provider's name.
+1. It **declares** its features: `discovery`, `usage`, `storage`, `session`, `activity`, `checkpoint`,
+   `resume`. The last four are false for every integration in v0.0.1. Core code reads the declaration
+   and never tests the provider's name.
 2. Only documented provider interfaces are used. Transcripts and session files are never parsed.
 3. Provider events are untrusted input. An unknown or malformed event is logged and dropped.
 4. An idle signal is information, not permission to stop anything.
@@ -279,7 +286,7 @@ described in [SECURITY.md](SECURITY.md).
 | Table tests on invented process tables | Discovery, PID reuse, orphans, nested agents, CPU accounting. No operating system needed |
 | Platform tests against child processes the test starts | That the numbers are real, on each system |
 | Storage tests on temporary databases | Retention, size limit, damage, newer schema, crash |
-| End-to-end tests with stand-in agents | Every command, the daemon's life, IPC access |
+| End-to-end tests with stand-in agents | Every command, the daemon's life and death, exit codes, the JSON contract |
 
 Tests touch only processes they started and directories they created. Linux and Windows both run the
 whole suite in CI. The testing rules are in [CONTRIBUTING.md](CONTRIBUTING.md), and performance is

@@ -11,12 +11,12 @@ MOSAIC, how a number was obtained is part of the product:
 - Whether a value is missing or zero must survive up to the output.
 - The start time must be read again after a measurement, to detect PID reuse.
 
-A library that returns `RSS uint64` and an error hides those points. v0.0.1 needs seven small files under
-`/proc` and about ten Win32 calls.
+A library that returns `RSS uint64` and an error hides those points. v0.0.1 needs about a dozen small files
+under `/proc` and about fifteen Win32 calls.
 
 ## Decision
 
-Read `/proc` with the standard library. Call Win32 through `golang.org/x/sys/windows`, and declare the four
+Read `/proc` with the standard library. Call Win32 through `golang.org/x/sys/windows`, and declare the five
 functions it lacks with `NewLazySystemDLL`. Windows processes are opened with
 `PROCESS_QUERY_LIMITED_INFORMATION` and nothing more.
 
@@ -30,6 +30,6 @@ the window.
 
 ## Consequences
 
-- About 600 lines of platform code to maintain, all in `internal/platform`.
+- About 1,000 lines of platform code to maintain, all in `internal/platform`.
 - Each field can state its source, which [ADR 0004](0004-capabilities-carry-semantics.md) requires.
 - macOS is not free. It would need its own file with its own semantics.

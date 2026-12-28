@@ -17,6 +17,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/spf13/cobra"
+
 	"github.com/bernardofernandezz/mosaic/internal/agent"
 	"github.com/bernardofernandezz/mosaic/internal/api"
 )
@@ -496,7 +498,7 @@ func TestJSONContract(t *testing.T) {
 				check(command, name, v)
 			}
 		case string:
-			if strings.HasSuffix(name, "_at") {
+			if name == "at" || strings.HasSuffix(name, "_at") {
 				if _, err := time.Parse(time.RFC3339, value); err != nil || !strings.HasSuffix(value, "Z") {
 					t.Errorf("%s: %s is %q, not a time in UTC", command, name, value)
 				}
@@ -510,6 +512,25 @@ func TestJSONContract(t *testing.T) {
 	} {
 		check(command, "", read[any](t, h, strings.Fields(command)...))
 	}
+}
+
+// A command without an entry in DESIGN.md has no contract.
+func TestEveryCommandIsDocumented(t *testing.T) {
+	design, err := os.ReadFile("../../DESIGN.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var visit func(*cobra.Command)
+	visit = func(parent *cobra.Command) {
+		for _, command := range parent.Commands() {
+			if command.HasSubCommands() {
+				visit(command)
+			} else if !strings.Contains(string(design), "| `"+command.CommandPath()) {
+				t.Errorf("DESIGN.md does not list %q", command.CommandPath())
+			}
+		}
+	}
+	visit((&app{}).root())
 }
 
 // Lists are never null, so a script can always loop over them.

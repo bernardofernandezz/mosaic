@@ -51,8 +51,12 @@ Not protected against:
 
 ## What is stored
 
-In the state directory, readable only by you: integration name, executable path, project directory, PID and
+In the state directory: integration name, executable path, project directory, PID and
 start time, resource measurements, and events such as "agent exited".
+
+Only you can read it. On Linux MOSAIC refuses a directory that is open to others. On Windows it sets the
+permissions when it creates the directory. If you point `MOSAIC_HOME` to one that exists, its permissions
+stay as they are and are not checked.
 
 **Never stored, logged or returned by the API:** command lines, environment variables, prompts, model output,
 credentials, and the contents of provider files. Command lines are read to recognise an agent and then
