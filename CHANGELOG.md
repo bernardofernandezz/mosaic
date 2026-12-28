@@ -34,7 +34,8 @@ The first version. It observes agents and changes nothing.
 - Linux was tested under WSL2 only.
 - On Windows the CPU time of an agent is a lower bound. Children that end between two scans are missed, which
   can be most of it.
-- The complete list is in [ARCHITECTURE.md](ARCHITECTURE.md#13-known-limitations).
+- The complete list is in
+  [ARCHITECTURE.md](https://github.com/bernardofernandezz/mosaic/blob/v0.0.1/ARCHITECTURE.md#13-known-limitations).
 
 [Unreleased]: https://github.com/bernardofernandezz/mosaic/compare/v0.0.1...HEAD
 [0.0.1]: https://github.com/bernardofernandezz/mosaic/releases/tag/v0.0.1
