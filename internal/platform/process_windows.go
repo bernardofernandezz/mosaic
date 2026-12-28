@@ -70,10 +70,12 @@ func (r *Reader) Processes(inspect func(name string) bool) ([]Process, error) {
 	known := make(map[Identity]knownProcess, len(r.known))
 	entry := windows.ProcessEntry32{Size: uint32(unsafe.Sizeof(windows.ProcessEntry32{}))}
 	for err = windows.Process32First(snapshot, &entry); err == nil; err = windows.Process32Next(snapshot, &entry) {
-		// A process that cannot be opened belongs to somebody else or has just ended.
-		p, facts, ok := r.read(&entry, inspect)
-		if !ok {
-			continue
+		p, facts, err := r.read(&entry, inspect)
+		if errors.Is(err, windows.ERROR_ACCESS_DENIED) || errors.Is(err, windows.ERROR_INVALID_PARAMETER) {
+			continue // it belongs to somebody else, or it has just ended
+		} else if err != nil {
+			// Leaving it out would look like an exit, so an incomplete table is an error.
+			return nil, fmt.Errorf("read process %d: %w", entry.ProcessID, err)
 		}
 		known[p.Identity] = facts
 		if facts.mine {
@@ -87,15 +89,15 @@ func (r *Reader) Processes(inspect func(name string) bool) ([]Process, error) {
 	return processes, nil
 }
 
-func (r *Reader) read(entry *windows.ProcessEntry32, inspect func(string) bool) (Process, knownProcess, bool) {
+func (r *Reader) read(entry *windows.ProcessEntry32, inspect func(string) bool) (Process, knownProcess, error) {
 	handle, err := windows.OpenProcess(queryAccess, false, entry.ProcessID)
 	if err != nil {
-		return Process{}, knownProcess{}, false
+		return Process{}, knownProcess{}, err
 	}
 	defer windows.CloseHandle(handle)
 	times, err := timesOf(handle)
 	if err != nil {
-		return Process{}, knownProcess{}, false
+		return Process{}, knownProcess{}, err
 	}
 	p := Process{
 		Identity:  Identity{PID: int(entry.ProcessID), Start: times.start},
@@ -116,7 +118,7 @@ func (r *Reader) read(entry *windows.ProcessEntry32, inspect func(string) bool) 
 		}
 	}
 	p.Args, p.GUI = facts.args, facts.gui
-	return p, facts, true
+	return p, facts, nil
 }
 
 // Memory measures one process. The open handle pins the process, so the PID cannot be reused
@@ -184,7 +186,7 @@ func timesOf(handle windows.Handle) (processTimes, error) {
 	}
 	return processTimes{
 		start:     ticksOf(created),
-		startedAt: time.Unix(0, created.Nanoseconds()),
+		startedAt: time.Unix(0, created.Nanoseconds()).UTC(),
 		cpu:       time.Duration(ticksOf(kernel)+ticksOf(user)) * 100,
 	}, nil
 }

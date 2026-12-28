@@ -69,10 +69,12 @@ func (r *Reader) Processes(func(name string) bool) ([]Process, error) {
 		if syscall.Stat("/proc/"+name, &info) != nil || info.Uid != r.user {
 			continue
 		}
-		// An entry can vanish between two reads. That is normal, and the process is skipped.
 		s, err := readStat(pid)
-		if err != nil {
-			continue
+		if errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ESRCH) {
+			continue // it ended between two reads, which is normal
+		} else if err != nil {
+			// Leaving it out would look like an exit, so an incomplete table is an error.
+			return nil, fmt.Errorf("read process %d: %w", pid, err)
 		}
 		program, args := commandLine(pid)
 		if program == "" {

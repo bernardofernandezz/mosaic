@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"golang.org/x/sys/unix"
 )
 
 type cpuReading struct{ busy, total uint64 }
@@ -75,7 +77,7 @@ func bootTime() (time.Time, error) {
 			if err != nil {
 				return time.Time{}, fmt.Errorf("read the boot time: %w", err)
 			}
-			return time.Unix(seconds, 0), nil
+			return time.Unix(seconds, 0).UTC(), nil
 		}
 	}
 	return time.Time{}, errors.New("read the boot time: /proc/stat has no btime")
@@ -142,4 +144,13 @@ func kernelKind(release string) string {
 	default:
 		return "native"
 	}
+}
+
+// FreeSpace returns what the current user can still write to the disk that holds a path.
+func FreeSpace(path string) (uint64, error) {
+	var info unix.Statfs_t
+	if err := unix.Statfs(path, &info); err != nil {
+		return 0, fmt.Errorf("read free disk space: %w", err)
+	}
+	return info.Bavail * uint64(info.Bsize), nil
 }

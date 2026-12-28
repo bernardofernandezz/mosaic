@@ -87,3 +87,16 @@ func ReadEnvironment() Environment {
 		Notes:    []string{"agents inside WSL are not visible here. Run MOSAIC inside WSL to see them"},
 	}
 }
+
+// FreeSpace returns what the current user can still write to the disk that holds a path.
+func FreeSpace(path string) (uint64, error) {
+	directory, err := windows.UTF16PtrFromString(path)
+	if err != nil {
+		return 0, fmt.Errorf("read free disk space: %w", err)
+	}
+	var free uint64
+	if err := windows.GetDiskFreeSpaceEx(directory, &free, nil, nil); err != nil {
+		return 0, fmt.Errorf("read free disk space: %w", err)
+	}
+	return free, nil
+}
