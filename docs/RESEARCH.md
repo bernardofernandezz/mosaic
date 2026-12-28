@@ -63,6 +63,8 @@ systemd's `CGROUP_DELEGATION.md`:
 - A process keeps its dead parent's PID forever, and Windows reuses PIDs. A parent link is only
   valid if the parent was created before the child.
 - There is no PSI. The documented signal is a two-state low/high memory notification.
+- **Measured**: a process that ended can still be opened while anybody holds a handle to it, and it still
+  reports 40 KiB of memory. Only its exit code tells that it is over.
 - No documented API suspends a whole job. **Decision**: report freezing as unsupported on Windows.
 
 ## 4. WSL2
@@ -107,6 +109,8 @@ systemd's `CGROUP_DELEGATION.md`:
   `argv[0]`. Matching on the executable path reports every search as a new agent.
 - Supervisors leave shells whose arguments contain the word `claude`. Matching on the command line
   reports those as agents too.
+- Some programs write their whole command line into `argv[0]`. An MCP server started by `npx` shows up as
+  `npm exec server --key=…`, so taking `argv[0]` as a name can show and store a secret.
 - On Windows the Claude desktop app is also called `claude.exe`. The two differ in the PE header: the
   desktop app is a GUI program, while the Claude Code, Codex and OpenCode CLIs are console programs.
   Matching on the image name alone reports a desktop app as a coding agent.

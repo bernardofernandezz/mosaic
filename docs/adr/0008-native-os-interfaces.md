@@ -22,14 +22,14 @@ functions it lacks with `NewLazySystemDLL`. Windows processes are opened with
 
 One exception to "documented interfaces only": the command line of a Windows process comes from an
 information class of `NtQueryInformationProcess` that Microsoft does not document. `x/sys` exposes it. The
-documented alternative is WMI, through COM. The query runs only for interpreters such as `node.exe`, and if
-it fails, that process is matched by its program name.
+documented alternative is WMI, through COM. The query runs only for interpreters such as `node.exe` and for
+programs that have the name of an agent. If it fails, the process is matched by its program name.
 
 No terminal library either. `monitor` redraws a table, which needs a few escape sequences and the size of
 the window.
 
 ## Consequences
 
-- About 1,000 lines of platform code to maintain, all in `internal/platform`.
+- About 1,200 lines of platform code to maintain, all in `internal/platform`.
 - Each field can state its source, which [ADR 0004](0004-capabilities-carry-semantics.md) requires.
 - macOS is not free. It would need its own file with its own semantics.
