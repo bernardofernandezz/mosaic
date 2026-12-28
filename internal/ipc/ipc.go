@@ -12,4 +12,8 @@ var ErrNotRunning = errors.New("the daemon is not running")
 // ErrLocked means that a daemon already uses this state directory.
 var ErrLocked = errors.New("another daemon already uses this state directory")
 
-const lockName = "daemon.lock"
+// The locks of a state directory. The system releases them when their holder ends in any way.
+const (
+	DaemonLock = "daemon.lock" // held by the daemon as long as it runs
+	StartLock  = "start.lock"  // held by "mosaic daemon start" until the daemon answers
+)

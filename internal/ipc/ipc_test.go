@@ -48,20 +48,20 @@ func TestConversation(t *testing.T) {
 
 func TestOneDaemonPerDirectory(t *testing.T) {
 	dir := privateDir(t)
-	release, err := Lock(dir)
+	release, err := Lock(dir, DaemonLock)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Lock(dir); !errors.Is(err, ErrLocked) {
+	if _, err := Lock(dir, DaemonLock); !errors.Is(err, ErrLocked) {
 		t.Errorf("second lock: %v, want ErrLocked", err)
 	}
-	if other, err := Lock(privateDir(t)); err != nil {
+	if other, err := Lock(privateDir(t), DaemonLock); err != nil {
 		t.Errorf("another directory: %v", err)
 	} else {
 		other()
 	}
 	release()
-	if again, err := Lock(dir); err != nil {
+	if again, err := Lock(dir, DaemonLock); err != nil {
 		t.Errorf("after the release: %v", err)
 	} else {
 		again()

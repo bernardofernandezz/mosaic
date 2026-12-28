@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/bernardofernandezz/mosaic/internal/agent"
+	"github.com/bernardofernandezz/mosaic/internal/api"
 	"github.com/bernardofernandezz/mosaic/internal/config"
 	"github.com/bernardofernandezz/mosaic/internal/ipc"
 	"github.com/bernardofernandezz/mosaic/internal/platform"
@@ -135,6 +136,29 @@ func TestHistoryWaitsForTheDatabase(t *testing.T) {
 	}
 }
 
+// Recording goes on when the clock is set back. It must not wait until the clock has caught up.
+func TestHistoryWhenTheClockIsSetBack(t *testing.T) {
+	d := newDaemon(t)
+	future := time.Now().Add(time.Hour)
+	d.recorded, d.enforced = future, future
+	d.scan(t.Context())
+	if !d.recorded.Before(future) || !d.enforced.Before(future) {
+		t.Errorf("nothing happened: last recorded %v, retention enforced %v", d.recorded, d.enforced)
+	}
+}
+
+// Stopping in the middle of a scan must not be reported as a problem of the database.
+func TestScanIsFinishedWhenTheDaemonStops(t *testing.T) {
+	d := newDaemon(t)
+	d.note(time.Now(), agent.EventDaemonStarted, "", "daemon started")
+	stopped, stop := context.WithCancel(t.Context())
+	stop()
+	d.scan(stopped)
+	if len(d.problems) != 0 || len(d.pending.Events) != 0 {
+		t.Errorf("problems %v, %d events not written", d.problems, len(d.pending.Events))
+	}
+}
+
 func TestSilentClientDoesNotDisturbTheEnd(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -166,13 +190,41 @@ func TestSilentClientDoesNotDisturbTheEnd(t *testing.T) {
 	case <-time.After(10 * time.Second):
 		t.Fatal("the daemon did not stop")
 	}
-	store, err := storage.Open(t.Context(), filepath.Join(dir, "mosaic.db"))
+	store := openStore(t, filepath.Join(dir, "mosaic.db"))
+	if last, err := store.Events(t.Context(), "", 1); err != nil || len(last) != 1 || last[0].Kind != agent.EventDaemonStopped {
+		t.Errorf("last event %+v (%v), want the end of the daemon", last, err)
+	}
+}
+
+// A daemon that nobody can reach any more would run until the next restart of the machine.
+func TestDaemonEndsWithItsDirectory(t *testing.T) {
+	t.Parallel()
+	settings, err := config.Load(filepath.Join(t.TempDir(), "missing"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer store.Close()
-	if last, err := store.Events(t.Context(), "", 1); err != nil || len(last) != 1 || last[0].Kind != agent.EventDaemonStopped {
-		t.Errorf("last event %+v (%v), want the end of the daemon", last, err)
+	settings.Interval = 20 * time.Millisecond
+	dir := filepath.Join(t.TempDir(), "state")
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		_ = Run(t.Context(), Options{Paths: config.Paths{State: dir}, Config: settings, Version: "test", Log: slog.New(slog.DiscardHandler)})
+	}()
+	client := api.NewClient(dir)
+	for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(20 * time.Millisecond) {
+		if _, err := client.Status(t.Context()); err == nil {
+			break
+		} else if time.Now().After(deadline) {
+			t.Fatal(err)
+		}
+	}
+	if err := os.RemoveAll(dir); err != nil {
+		t.Skipf("this system does not delete files that are in use: %v", err)
+	}
+	select {
+	case <-done:
+	case <-time.After(10 * time.Second):
+		t.Error("the daemon still runs")
 	}
 }
 

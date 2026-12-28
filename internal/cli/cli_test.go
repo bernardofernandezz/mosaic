@@ -14,6 +14,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -157,7 +158,12 @@ func startAgents(t *testing.T, names ...string) standIns {
 			name += ".exe"
 		}
 		program := filepath.Join(dir, name)
-		if err := os.WriteFile(program, content, 0o700); err != nil {
+		// A test that forks now would give its child this file while it is open for writing, and
+		// Linux does not run such a file ("text file busy"). The lock keeps forks out.
+		syscall.ForkLock.RLock()
+		err := os.WriteFile(program, content, 0o700)
+		syscall.ForkLock.RUnlock()
+		if err != nil {
 			t.Fatal(err)
 		}
 		programs = append(programs, program)
@@ -255,6 +261,36 @@ func TestDaemonStartsAndStops(t *testing.T) {
 	}
 	if r := h.run(t, "agents", "list"); r.code != exitNotRunning {
 		t.Errorf("list after stop: %+v", r)
+	}
+}
+
+// The daemon does not start by itself, so people start it in the profile of their shell, and
+// several shells can open at the same moment.
+func TestStartedByManyAtOnce(t *testing.T) {
+	t.Parallel()
+	h := newHome(t)
+	var commands [4]*exec.Cmd
+	var outputs [len(commands)]strings.Builder
+	for i := range commands {
+		commands[i] = h.command("daemon", "start")
+		commands[i].Stdout = &outputs[i]
+		if err := commands[i].Start(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	started := 0
+	for i, cmd := range commands {
+		if err := cmd.Wait(); err != nil {
+			t.Errorf("start %d: %v", i, err)
+		}
+		if strings.HasPrefix(outputs[i].String(), "daemon started") {
+			started++
+		} else if !strings.HasPrefix(outputs[i].String(), "daemon already running") {
+			t.Errorf("start %d says %q", i, outputs[i].String())
+		}
+	}
+	if started != 1 {
+		t.Errorf("%d commands say that they started the daemon, want 1", started)
 	}
 }
 

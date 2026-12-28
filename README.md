@@ -46,6 +46,9 @@ mosaic daemon stop
 
 Every command that prints a result accepts `--json`.
 
+The daemon does not start by itself after a logout or a restart. You can put `mosaic daemon start` into the
+profile of your shell: if the daemon runs already, the command only says so.
+
 ## What it recognises
 
 Claude Code, OpenAI Codex and OpenCode work without configuration. Anything else is a few lines in the

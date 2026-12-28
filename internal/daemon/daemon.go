@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"maps"
 	"net/http"
@@ -87,7 +88,8 @@ func run(ctx context.Context, o Options) (err error) {
 	if err := ipc.PrepareDir(o.Paths.State); err != nil {
 		return err
 	}
-	release, err := lock(ctx, o.Paths.State)
+	// A daemon that is just ending still holds the directory.
+	release, err := lock(ctx, o.Paths.State, ipc.DaemonLock, 2*time.Second)
 	if err != nil {
 		return err
 	}
@@ -123,19 +125,19 @@ func run(ctx context.Context, o Options) (err error) {
 	return d.finish(server, served)
 }
 
-// lock waits a moment, because a daemon that is just ending still holds the directory.
-func lock(ctx context.Context, dir string) (release func(), err error) {
-	for range 20 {
-		if release, err = ipc.Lock(dir); !errors.Is(err, ipc.ErrLocked) {
+// lock takes a lock of the state directory. If another process has it, it waits for that long.
+func lock(ctx context.Context, dir, name string, patience time.Duration) (release func(), err error) {
+	deadline := time.Now().Add(patience)
+	for {
+		if release, err = ipc.Lock(dir, name); !errors.Is(err, ipc.ErrLocked) || time.Now().After(deadline) {
 			return release, err
 		}
 		select {
 		case <-ctx.Done():
 			return nil, ctx.Err()
-		case <-time.After(100 * time.Millisecond):
+		case <-time.After(50 * time.Millisecond):
 		}
 	}
-	return nil, err
 }
 
 // resume loads what an earlier daemon left and notes the start.
@@ -169,6 +171,10 @@ func (d *daemon) loop(ctx context.Context, served chan error) {
 			served <- err // finish reports it
 			return
 		case <-ticker.C:
+			if _, err := os.Stat(d.Paths.State); errors.Is(err, fs.ErrNotExist) {
+				d.Log.Warn("the state directory is gone, so nobody can reach this daemon")
+				return
+			}
 			d.scan(ctx)
 		}
 	}
@@ -193,6 +199,7 @@ func (d *daemon) finish(server *http.Server, served chan error) error {
 
 // scan looks at the machine once, records what changed and publishes the result.
 func (d *daemon) scan(ctx context.Context) {
+	ctx = context.WithoutCancel(ctx) // it takes milliseconds, so it is finished and not interrupted
 	now := time.Now().UTC()
 	d.scans.Count++
 	processes, err := d.reader.Processes(d.registry.Interesting)
@@ -212,9 +219,9 @@ func (d *daemon) scan(ctx context.Context) {
 			}
 		}
 		// A little early is better than a whole interval late.
-		d.record(ctx, now, now.Sub(d.recorded) >= d.Config.RecordEvery-d.Config.Interval/2)
+		d.record(ctx, now, due(now, d.recorded, d.Config.RecordEvery-d.Config.Interval/2))
 	}
-	if now.Sub(d.enforced) >= enforceEvery {
+	if due(now, d.enforced, enforceEvery) {
 		d.enforce(ctx, now)
 	}
 	took := time.Since(now)
@@ -224,6 +231,13 @@ func (d *daemon) scan(ctx context.Context) {
 	d.scans.AverageMS = milliseconds(d.total / time.Duration(d.scans.Count))
 	d.publish(processes)
 	d.Log.Debug("scan", "processes", len(processes), "took", took)
+}
+
+// due reports whether it is time to do something again. If the clock was set back, it is: waiting
+// until it has caught up could take hours.
+func due(now, last time.Time, every time.Duration) bool {
+	passed := now.Sub(last)
+	return passed >= every || passed < 0
 }
 
 func milliseconds(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }
@@ -290,7 +304,7 @@ func (d *daemon) record(ctx context.Context, now time.Time, samples bool) {
 	if samples {
 		batch.Samples = map[string]agent.Sample{}
 		for _, a := range d.registry.Agents() {
-			if !a.Usage.MeasuredAt.After(d.recorded) {
+			if a.Usage.MeasuredAt.Equal(d.recorded) {
 				continue // the daemon stops right after a sample was recorded
 			}
 			sample := agent.Sample{

@@ -51,9 +51,10 @@ func PrepareDir(dir string) error {
 	return nil
 }
 
-// Lock reserves the directory until release is called or the process ends in any way.
-func Lock(dir string) (release func(), err error) {
-	file, err := os.OpenFile(filepath.Join(dir, lockName), os.O_RDWR|os.O_CREATE, 0o600)
+// Lock takes one of the locks until release is called or the process ends in any way. It does not
+// wait, and returns ErrLocked if another process has it.
+func Lock(dir, name string) (release func(), err error) {
+	file, err := os.OpenFile(filepath.Join(dir, name), os.O_RDWR|os.O_CREATE, 0o600)
 	if err != nil {
 		return nil, fmt.Errorf("lock the state directory: %w", err)
 	}

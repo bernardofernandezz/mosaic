@@ -221,8 +221,8 @@ Everything MOSAIC writes lives in one private directory:
 | State | `$XDG_STATE_HOME/mosaic`, by default `~/.local/state/mosaic` | `%LOCALAPPDATA%\mosaic` |
 | Configuration, never written by MOSAIC | `$XDG_CONFIG_HOME/mosaic/config.toml` | `%APPDATA%\mosaic\config.toml` |
 
-`MOSAIC_HOME` replaces both. The state directory holds `mosaic.db`, `daemon.log`, `daemon.lock` and, on
-Linux, `daemon.sock`.
+`MOSAIC_HOME` replaces both. The state directory holds `mosaic.db`, `daemon.log`, two lock files and, on Linux,
+`daemon.sock`.
 
 | Table | Content | Removed |
 | --- | --- | --- |
@@ -266,7 +266,8 @@ described in [SECURITY.md](SECURITY.md).
   as the agent's memory, and die with it. Without systemd it starts a new session. On Windows it starts
   a detached process outside the caller's job where the job allows that, and says so where it does not.
 - **One instance.** A file lock in the state directory, held by the system for as long as the process
-  lives. A crash releases it.
+  lives. A crash releases it. A second lock lets one `daemon start` run at a time, so when several shells
+  start it at the same moment, one starts it and the others find it running.
 - **Success is observed, not assumed.** `start` returns after the API answered. `stop` returns after the
   lock was released.
 
@@ -280,6 +281,8 @@ described in [SECURITY.md](SECURITY.md).
 | The disk is full or a write fails | Observation continues, the error is visible in `daemon status` |
 | The daemon was down while an agent exited | The run is closed on the next start. The exit is known to lie between `last_seen_at` and `exited_at` |
 | Invalid configuration | The daemon does not start. The message names the key |
+| The clock is set back | Recording goes on. The CPU rate of that scan is unknown, the total stays right |
+| The state directory is deleted while the daemon runs | The daemon ends, because nobody could reach it any more |
 
 ## 12. Testing
 

@@ -31,6 +31,17 @@ type Started struct {
 
 // Start starts the daemon in the background and returns when it answers.
 func Start(ctx context.Context, paths config.Paths) (Started, error) {
+	if err := ipc.PrepareDir(paths.State); err != nil {
+		return Started{}, err
+	}
+	// Shells that open together can all run this. One starts the daemon, and the others find it running.
+	release, err := lock(ctx, paths.State, ipc.StartLock, startTimeout)
+	if errors.Is(err, ipc.ErrLocked) {
+		return Started{}, fmt.Errorf("another \"mosaic daemon start\" is still waiting for the daemon after %v", startTimeout)
+	} else if err != nil {
+		return Started{}, err
+	}
+	defer release()
 	client := api.NewClient(paths.State)
 	status, err := client.Status(ctx)
 	if err == nil {
@@ -38,11 +49,8 @@ func Start(ctx context.Context, paths config.Paths) (Started, error) {
 	} else if !errors.Is(err, ipc.ErrNotRunning) {
 		return Started{}, err
 	}
-	// These would stop the daemon too, but here the user sees the reason at once.
+	// This would stop the daemon too, but here the user sees the reason at once.
 	if _, err := config.Load(paths.File); err != nil {
-		return Started{}, err
-	}
-	if err := ipc.PrepareDir(paths.State); err != nil {
 		return Started{}, err
 	}
 	program, err := os.Executable()
@@ -113,18 +121,13 @@ func Stop(ctx context.Context, paths config.Paths) error {
 	if err := client.Shutdown(ctx); err != nil {
 		return err
 	}
-	ctx, cancel := context.WithTimeout(ctx, stopTimeout)
-	defer cancel()
-	for {
-		// The daemon releases the lock as its very last action.
-		if release, err := ipc.Lock(paths.State); err == nil {
-			release()
-			return nil
-		}
-		select {
-		case <-ctx.Done():
-			return fmt.Errorf("the daemon accepted the request but still runs after %v. Its process is %d", stopTimeout, status.PID)
-		case <-time.After(50 * time.Millisecond):
-		}
+	// The daemon releases the lock as its very last action.
+	release, err := lock(ctx, paths.State, ipc.DaemonLock, stopTimeout)
+	if errors.Is(err, ipc.ErrLocked) {
+		return fmt.Errorf("the daemon accepted the request but still runs after %v. Its process is %d", stopTimeout, status.PID)
+	} else if err != nil {
+		return err
 	}
+	release()
+	return nil
 }
