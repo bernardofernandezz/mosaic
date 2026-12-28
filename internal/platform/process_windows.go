@@ -2,8 +2,10 @@ package platform
 
 import (
 	"debug/pe"
+	"encoding/binary"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -220,19 +222,26 @@ func imagePath(handle windows.Handle) (string, error) {
 // isGUI reads the program type from the executable. Desktop apps share names with the CLIs: the
 // Claude app and Claude Code are both "claude.exe". An unreadable file counts as not GUI, so that a
 // real agent is never hidden by a failed read.
+//
+// debug/pe would also read the symbol table. For a program written in Go that takes 30 ms and more,
+// and it would be repeated for each of its processes.
 func isGUI(path string) bool {
-	file, err := pe.Open(path)
+	file, err := os.Open(path)
 	if err != nil {
 		return false
 	}
 	defer file.Close()
-	switch header := file.OptionalHeader.(type) {
-	case *pe.OptionalHeader64:
-		return header.Subsystem == pe.IMAGE_SUBSYSTEM_WINDOWS_GUI
-	case *pe.OptionalHeader32:
-		return header.Subsystem == pe.IMAGE_SUBSYSTEM_WINDOWS_GUI
+	// The PE format fixes these places. The header starts where the number at 0x3C says, and the
+	// program type is at the same place for 32 and 64 bits.
+	var start [4]byte
+	if _, err := file.ReadAt(start[:], 0x3C); err != nil {
+		return false
 	}
-	return false
+	var header [94]byte
+	if _, err := file.ReadAt(header[:], int64(binary.LittleEndian.Uint32(start[:]))); err != nil {
+		return false
+	}
+	return string(header[:4]) == "PE\x00\x00" && binary.LittleEndian.Uint16(header[92:]) == pe.IMAGE_SUBSYSTEM_WINDOWS_GUI
 }
 
 // argumentsOf reads the arguments of a process, or nil. This is the one query that Microsoft does

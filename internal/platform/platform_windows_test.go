@@ -13,9 +13,12 @@ import (
 func TestIsGUI(t *testing.T) {
 	root := os.Getenv("SystemRoot")
 	for file, want := range map[string]bool{
-		`explorer.exe`:      true,
-		`System32\cmd.exe`:  false,
-		`System32\none.exe`: false,
+		`explorer.exe`:               true,
+		`System32\cmd.exe`:           false,
+		`SysWOW64\explorer.exe`:      true, // 32 bits
+		`SysWOW64\cmd.exe`:           false,
+		`System32\drivers\etc\hosts`: false, // not a program
+		`System32\none.exe`:          false,
 	} {
 		if got := isGUI(filepath.Join(root, file)); got != want {
 			t.Errorf("%s: GUI = %v, want %v", file, got, want)
