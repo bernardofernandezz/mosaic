@@ -7,14 +7,14 @@ and measured, not when its features compile.
 
 Reliable observation and diagnostics on Linux and Windows. Nothing is ever modified.
 
-- [ ] Research, architecture, documentation, `CLAUDE.md`
-- [ ] Platform and capability detection on Linux, WSL2 and Windows
-- [ ] Discovery of Claude Code, Codex, OpenCode and agents from the configuration
-- [ ] Run identity that survives PID reuse, nested agents, orphans and leftovers
-- [ ] Memory, CPU, host and pressure measurement
-- [ ] Daemon with private local API, SQLite history, retention, audit log
-- [ ] Command line with JSON output, live monitor, diagnostics
-- [ ] Stress Lab: baseline, and the cost of the daemon itself
+- [x] Research, architecture, documentation, `CLAUDE.md`
+- [x] Platform and capability detection on Linux, WSL2 and Windows
+- [x] Discovery of Claude Code, Codex, OpenCode and agents from the configuration
+- [x] Run identity that survives PID reuse, nested agents, orphans and leftovers
+- [x] Memory, CPU, host and pressure measurement
+- [x] Daemon with private local API, SQLite history, retention, audit log
+- [x] Command line with JSON output, live monitor, diagnostics
+- [x] Stress Lab: baseline, and the cost of the daemon itself
 - [ ] Validation on Linux and on Windows
 
 ## v0.1.0: know the session

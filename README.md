@@ -8,22 +8,28 @@ MOSAIC finds the coding agents running on your machine, groups every process the
 each one costs in memory, CPU and disk. It runs locally as one small binary. It has no account, no network
 connection and no telemetry.
 
+```text
+$ mosaic discover
+ID            AGENT        STATE      PID  PROCS  MEMORY PSS     AGE  PROJECT
+3f9a1c2e07bd  claude-code  running  81234      7     412 MiB  2h 14m  ~/code/api
+5d02b7719ae4  └ codex      running  81990      2     198 MiB     12m  ~/code/api
+```
+
 **v0.0.1 only observes.** It never limits, suspends or ends a process. Limits, scheduling and hibernation are
 planned in that order, and [ROADMAP.md](ROADMAP.md) says what has to be proven before each one ships.
 
 ## Install
 
-You need [Go](https://go.dev/dl/) 1.26 or newer.
+Download the program for your system from the
+[releases](https://github.com/bernardofernandezz/mosaic/releases), or install it with
+[Go](https://go.dev/dl/) 1.26 or newer:
 
 ```sh
 go install github.com/bernardofernandezz/mosaic/cmd/mosaic@latest
 ```
 
-Or build it from a clone:
-
-```sh
-go build ./cmd/mosaic
-```
+Releases are built for x86-64. On other processors, install it with Go. It compiles for ARM64, but nobody has
+tested it there.
 
 ## Use
 
