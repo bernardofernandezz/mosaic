@@ -64,9 +64,11 @@ func TestMistakesAreNamed(t *testing.T) {
 		"[[agents]]\nname = \"codex\"\nprograms = [\"a\"]":     `"codex" exists already`,
 		"[[agents]]\nname = \"x\"":                             "at least one entry",
 		custom + "[\"claude\"]":                                "already belongs to claude-code",
+		custom + "[\"Claude\"]":                                "already belongs to claude-code",
+		custom + "[\"agent.py\"]":                              "without an extension",
 		custom + "[\"node\"]":                                  "runs scripts of all kinds",
 		custom + "[\"/usr/bin/x\"]":                            "without a path",
-		custom + "[\"x.exe\"]":                                 "without a path and without .exe",
+		custom + "[\"x.exe\"]":                                 "without an extension",
 		custom + "[\"\"]":                                      "without a path",
 	} {
 		_, err := load(t, content)

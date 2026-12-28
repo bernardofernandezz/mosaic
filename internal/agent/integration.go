@@ -93,6 +93,16 @@ func IsInterpreter(name string) bool {
 	return slices.Contains([]string{"node", "nodejs", "bun", "deno"}, name) || strings.HasPrefix(name, "python")
 }
 
+// WithoutExtension returns the name of a script as a person would say it.
+func WithoutExtension(script string) string {
+	for _, extension := range []string{".js", ".mjs", ".cjs", ".ts", ".py"} {
+		if name, found := strings.CutSuffix(script, extension); found {
+			return name
+		}
+	}
+	return script
+}
+
 // matcher recognises agents by program name. See docs/adr/0009 for what does not work.
 type matcher map[string]string // program name to integration name
 
@@ -101,6 +111,7 @@ func newMatcher(integrations []Integration) matcher {
 	for _, integration := range integrations {
 		for _, program := range integration.Programs {
 			m[program] = integration.Name
+			m[strings.ToLower(program)] = integration.Name // how the platform reports names on Windows
 		}
 	}
 	return m
@@ -139,11 +150,7 @@ func scriptName(args []string) string {
 			if strings.HasPrefix(arg, "-") {
 				continue
 			}
-			name := arg[strings.LastIndexAny(arg, `/\`)+1:]
-			for _, extension := range []string{".js", ".mjs", ".cjs", ".ts", ".py"} {
-				name = strings.TrimSuffix(name, extension)
-			}
-			return name
+			return WithoutExtension(arg[strings.LastIndexAny(arg, `/\`)+1:])
 		}
 	}
 	return ""

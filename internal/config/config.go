@@ -171,7 +171,7 @@ func (f *file) check() (Config, error) {
 	taken := map[string]string{}
 	for _, known := range integrations {
 		for _, program := range known.Programs {
-			taken[program] = known.Name
+			taken[strings.ToLower(program)] = known.Name
 		}
 	}
 	for i, a := range f.Agents {
@@ -185,15 +185,16 @@ func (f *file) check() (Config, error) {
 			return Config{}, fmt.Errorf("agents[%d] (%s) needs at least one entry in programs", i, a.Name)
 		}
 		for _, program := range a.Programs {
+			lower := strings.ToLower(program) // Windows ignores case
 			switch {
-			case program == "" || strings.ContainsAny(program, `/\`) || strings.HasSuffix(strings.ToLower(program), ".exe"):
-				return Config{}, fmt.Errorf("agents[%d] (%s): %q must be a program name without a path and without .exe", i, a.Name, program)
-			case agent.IsInterpreter(program):
+			case program == "" || strings.ContainsAny(program, `/\`) || strings.HasSuffix(lower, ".exe") || agent.WithoutExtension(lower) != lower:
+				return Config{}, fmt.Errorf("agents[%d] (%s): %q must be a program or script name without a path and without an extension such as .exe or .py", i, a.Name, program)
+			case agent.IsInterpreter(lower):
 				return Config{}, fmt.Errorf("agents[%d] (%s): %q runs scripts of all kinds. Use the name of the script instead", i, a.Name, program)
-			case taken[program] != "":
-				return Config{}, fmt.Errorf("agents[%d] (%s): %q already belongs to %s", i, a.Name, program, taken[program])
+			case taken[lower] != "":
+				return Config{}, fmt.Errorf("agents[%d] (%s): %q already belongs to %s", i, a.Name, program, taken[lower])
 			}
-			taken[program] = a.Name
+			taken[lower] = a.Name
 		}
 		integrations = append(integrations, agent.NewIntegration(a.Name, a.Programs, a.DataDirs))
 	}

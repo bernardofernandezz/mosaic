@@ -130,7 +130,7 @@ max_size_mib = 256          # 16 to 65536
 # Agents that MOSAIC does not know. Repeat the block for each one.
 [[agents]]
 name = "aider"              # lower case letters, digits and dashes
-programs = ["aider"]        # program or script names, without a path and without .exe
+programs = ["aider"]        # program or script names, without a path, .exe or .py
 data_dirs = ["~/.aider"]    # optional, measured by "storage status", never modified
 ```
 

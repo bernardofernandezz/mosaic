@@ -119,6 +119,16 @@ func TestOnlyProgramNamesMakeAnAgent(t *testing.T) {
 	m.want("codex running 20", "opencode running 21")
 }
 
+func TestAgentFromTheConfiguration(t *testing.T) {
+	m := newMachine(t)
+	m.registry = NewRegistry([]Integration{NewIntegration("mine", []string{"MyAgent"}, nil)}, m, mosaicPID)
+	m.start(10, 1, "MyAgent")
+	m.start(11, 1, "myagent") // Windows reports names in lower case
+	m.start(12, 1, "python3 /opt/MyAgent.py")
+	m.scan()
+	m.want("mine running 10", "mine running 11", "mine running 12")
+}
+
 func TestAnAgentOwnsWhatItStarts(t *testing.T) {
 	m := newMachine(t)
 	m.start(1, 0, "systemd")
