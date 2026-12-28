@@ -156,11 +156,19 @@ func openIdentity(id Identity) (windows.Handle, error) {
 		return 0, fmt.Errorf("open process %d: %w", id.PID, err)
 	}
 	times, err := timesOf(handle)
-	if err != nil || times.start != id.Start {
+	if err != nil || times.start != id.Start || hasEnded(handle) {
 		windows.CloseHandle(handle)
 		return 0, ErrGone
 	}
 	return handle, nil
+}
+
+// hasEnded reports whether a process is over. As long as anybody holds a handle to it, Windows
+// still opens it and still answers questions about its memory.
+func hasEnded(handle windows.Handle) bool {
+	const stillActive = 259
+	var code uint32
+	return windows.GetExitCodeProcess(handle, &code) == nil && code != stillActive
 }
 
 func (r *Reader) owns(handle windows.Handle) bool {

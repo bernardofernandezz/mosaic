@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"slices"
 	"strconv"
@@ -30,6 +31,8 @@ func TestMain(m *testing.M) {
 		fmt.Println("ready")
 		_, _ = io.Copy(io.Discard, os.Stdin)
 		runtime.KeepAlive(block)
+	case "wait":
+		_, _ = io.Copy(io.Discard, os.Stdin)
 	case "spin": // use one CPU until told to stop
 		go func() {
 			for { //nolint:staticcheck // using a whole CPU is the point
@@ -129,7 +132,7 @@ func TestProcessIsDescribed(t *testing.T) {
 	if child.Parent != self.PID || self.Start > child.Start {
 		t.Errorf("child %+v does not follow its parent %+v", child, self)
 	}
-	if want := programName(testBinary); self.Name != want {
+	if want := strings.TrimSuffix(filepath.Base(testBinary), ".exe"); self.Name != want {
 		t.Errorf("name = %q, want %q", self.Name, want)
 	}
 	if want := []string{"1", "marker"}; !slices.Equal(child.Args, want) {

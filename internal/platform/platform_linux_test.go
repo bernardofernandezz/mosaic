@@ -1,6 +1,9 @@
 package platform
 
 import (
+	"os"
+	"os/exec"
+	"strings"
 	"testing"
 	"time"
 )
@@ -61,14 +64,40 @@ func TestKernelKind(t *testing.T) {
 }
 
 func TestProgramName(t *testing.T) {
-	for argv0, want := range map[string]string{
-		"/home/u/.local/bin/claude":              "claude",
-		"/usr/lib/node_modules/x/bin/claude.exe": "claude",
-		"-zsh":                                   "zsh",
-		"rg":                                     "rg",
+	for _, c := range []struct{ argv0, short, want string }{
+		{"/home/u/.local/bin/claude", "2.1.358", "claude"},
+		{"/usr/lib/node_modules/x/bin/claude.exe", "claude.exe", "claude"},
+		{"-zsh", "zsh", "zsh"},
+		{"rg", "claude", "rg"},
+		{"", "make", "make"}, // a zombie
+		{"npm exec @scope/server --key=secret", "npm exec @scope", "npm"},
+		{"server --key=secret", "server --key=se", "server"},
+		{"npm\texec /secret", "node", "node"},
+		{"/mnt/c/Program Files/x/claude.exe", "claude.exe", "claude"},
+		{" ", "", ""},
 	} {
-		if got := programName(argv0); got != want {
-			t.Errorf("%q: %q, want %q", argv0, got, want)
+		if got := programName(c.argv0, c.short); got != c.want {
+			t.Errorf("%q, %q: %q, want %q", c.argv0, c.short, got, c.want)
 		}
+	}
+}
+
+// Names are stored and shown, so a program that repeats its command line in argv[0] must not put
+// it there.
+func TestTitleIsNotAName(t *testing.T) {
+	cmd := exec.Command(testBinary)
+	cmd.Args = []string{"npm exec @scope/server --key=secret"}
+	cmd.Env = append(os.Environ(), "MOSAIC_TEST_CHILD=wait")
+	stdin, err := cmd.StdinPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { stdin.Close(); _ = cmd.Wait() })
+	child := find(t, newReader(t), cmd.Process.Pid)
+	if strings.Contains(child.Name, "secret") || child.Name == "" {
+		t.Errorf("name = %q", child.Name)
 	}
 }

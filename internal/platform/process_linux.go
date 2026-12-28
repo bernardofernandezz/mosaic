@@ -12,6 +12,7 @@ import (
 	"strings"
 	"syscall"
 	"time"
+	"unicode"
 )
 
 const (
@@ -77,13 +78,10 @@ func (r *Reader) Processes(func(name string) bool) ([]Process, error) {
 			return nil, fmt.Errorf("read process %d: %w", pid, err)
 		}
 		program, args := commandLine(pid)
-		if program == "" {
-			program = s.name
-		}
 		processes = append(processes, Process{
 			Identity:  Identity{PID: pid, Start: s.start},
 			Parent:    s.parent,
-			Name:      programName(program),
+			Name:      programName(program, s.name),
 			Args:      args,
 			Group:     groupOf(pid),
 			StartedAt: boot.Add(time.Duration(s.start) * tick),
@@ -206,8 +204,20 @@ func commandLine(pid int) (program string, args []string) {
 
 // programName reduces argv[0] to what a person would type. Packages on npm install files called
 // "claude.exe" on Linux too, and a login shell starts with a dash.
-func programName(argv0 string) string {
-	return strings.TrimSuffix(strings.TrimPrefix(filepath.Base(argv0), "-"), ".exe")
+//
+// Some programs replace argv[0] with a title that repeats their whole command line, secrets
+// included: "npm exec server --key=...". A name is stored and shown, so it must never contain
+// that. A title has spaces. Then, and for a zombie, the short name from the kernel is used. It
+// can be the beginning of the same title, so only its first word counts.
+func programName(argv0, short string) string {
+	name := filepath.Base(argv0)
+	if argv0 == "" || strings.ContainsFunc(argv0, unicode.IsSpace) {
+		name = ""
+		if words := strings.Fields(short); len(words) > 0 {
+			name = words[0]
+		}
+	}
+	return strings.TrimSuffix(strings.TrimPrefix(name, "-"), ".exe")
 }
 
 func groupOf(pid int) string {
