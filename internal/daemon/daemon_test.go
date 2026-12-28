@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -14,6 +15,7 @@ import (
 
 	"github.com/bernardofernandezz/mosaic/internal/agent"
 	"github.com/bernardofernandezz/mosaic/internal/config"
+	"github.com/bernardofernandezz/mosaic/internal/ipc"
 	"github.com/bernardofernandezz/mosaic/internal/platform"
 	"github.com/bernardofernandezz/mosaic/internal/storage"
 )
@@ -130,6 +132,39 @@ func TestHistoryWaitsForTheDatabase(t *testing.T) {
 	}
 	if stats.Events != maxPending || len(d.pending.Events) != 0 || len(d.problems) != 0 {
 		t.Errorf("%d events recorded, %d still wait, problems: %v", stats.Events, len(d.pending.Events), d.problems)
+	}
+}
+
+func TestSilentClientDoesNotDisturbTheEnd(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	if err := os.Chmod(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	settings, err := config.Load(filepath.Join(dir, "missing"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, stop := context.WithCancel(t.Context())
+	done := make(chan error, 1)
+	go func() {
+		done <- Run(ctx, Options{Paths: config.Paths{State: dir}, Config: settings, Version: "test", Log: slog.New(slog.DiscardHandler)})
+	}()
+	var silent net.Conn
+	for deadline := time.Now().Add(10 * time.Second); silent == nil; time.Sleep(20 * time.Millisecond) {
+		if silent, err = ipc.Dial(t.Context(), dir); err != nil && time.Now().After(deadline) {
+			t.Fatal(err)
+		}
+	}
+	defer silent.Close()
+	stop()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Errorf("the daemon reported an error: %v", err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Error("the daemon did not stop")
 	}
 }
 
