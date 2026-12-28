@@ -43,6 +43,7 @@ func TestClean(t *testing.T) {
 		"\x1b]0;title\x07":        "�]0;title�",
 		"back\rover\bwritten\x9b": "back�over�written�",
 		"right\u202eot tfel":      "right�ot tfel",
+		"/x\nffff  claude-code":   "/x�ffff  claude-code",
 	} {
 		if got := clean(in); got != want {
 			t.Errorf("clean(%q) = %q, want %q", in, got, want)

@@ -123,7 +123,8 @@ func printDetail(out io.Writer, d api.AgentDetail, now time.Time) error {
 		list = append(list, [2]string{"started by", *d.ParentID})
 	}
 	if d.ExitedAt != nil {
-		list = append(list, [2]string{"exited", fmt.Sprintf("between %s and %s, outcome %s", moment(d.LastSeenAt), moment(*d.ExitedAt), *d.Outcome)})
+		outcome := *cmp.Or(d.Outcome, new(agent.OutcomeUnknown))
+		list = append(list, [2]string{"exited", fmt.Sprintf("between %s and %s, outcome %s", moment(d.LastSeenAt), moment(*d.ExitedAt), outcome)})
 	}
 	if err := pairs(out, list); err != nil {
 		return err

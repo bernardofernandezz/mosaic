@@ -54,11 +54,13 @@ func Main(args []string, stdout, stderr io.Writer) int {
 	root.SetErr(stderr)
 
 	cmd, err := root.ExecuteContextC(ctx)
+	if err == nil {
+		return exitOK
+	}
 	var usage usageError
 	var answer *api.Error
+	message := clean(strings.ReplaceAll(err.Error(), "\n", "; ")) // several errors become one line
 	switch {
-	case err == nil:
-		return exitOK
 	case errors.Is(err, errChecks):
 		return exitFailed
 	case errors.Is(err, ipc.ErrNotRunning):
@@ -66,10 +68,10 @@ func Main(args []string, stdout, stderr io.Writer) int {
 		return exitNotRunning
 	case errors.As(err, &usage), strings.HasPrefix(err.Error(), "unknown command"),
 		errors.As(err, &answer) && answer.Status == http.StatusBadRequest:
-		fmt.Fprintf(stderr, "mosaic: %s\nSee: %s --help\n", clean(err.Error()), cmd.CommandPath())
+		fmt.Fprintf(stderr, "mosaic: %s\nSee: %s --help\n", message, cmd.CommandPath())
 		return exitUsage
 	default:
-		fmt.Fprintf(stderr, "mosaic: %s\n", clean(err.Error()))
+		fmt.Fprintf(stderr, "mosaic: %s\n", message)
 		if answer != nil && answer.Status == http.StatusNotFound {
 			fmt.Fprintln(stderr, "See every recorded agent with: mosaic agents list --all")
 		}

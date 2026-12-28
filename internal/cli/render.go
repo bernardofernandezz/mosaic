@@ -16,11 +16,11 @@ import (
 // none stands for a value that was not measured.
 const none = "-"
 
-// clean makes text from processes safe to print. Names and paths can contain terminal commands and
-// characters that reverse the direction of a line.
+// clean makes text from processes safe to print. Names and paths can contain terminal commands,
+// characters that reverse the direction of a line, and line breaks that would fake a row of a table.
 func clean(s string) string {
 	return strings.Map(func(r rune) rune {
-		if r == '\n' || unicode.IsPrint(r) {
+		if unicode.IsPrint(r) {
 			return r
 		}
 		return '\uFFFD'
