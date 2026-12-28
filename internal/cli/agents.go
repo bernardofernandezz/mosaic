@@ -258,14 +258,14 @@ func (a *app) agentsHistory() *cobra.Command {
 func historyTable(samples []agent.Sample) *table {
 	measure, _ := samples[len(samples)-1].Memory.Main()
 	t := &table{header: []string{"TIME", ">" + measureTitle(measure), ">PEAK", ">" + cpuTitle(), ">PROCS"}}
-	for i, s := range samples {
+	before := samples[0]
+	for _, s := range samples {
 		_, bytes := s.Memory.Main()
 		cpu := none
-		if i > 0 {
-			if elapsed := s.At.Sub(samples[i-1].At).Seconds(); elapsed > 0 {
-				cpu = percent(new(100 * max(0, s.CPUSeconds-samples[i-1].CPUSeconds) / elapsed))
-			}
+		if elapsed := s.At.Sub(before.At).Seconds(); elapsed > 0 {
+			cpu = percent(new(100 * max(0, s.CPUSeconds-before.CPUSeconds) / elapsed))
 		}
+		before = s
 		t.add(moment(s.At), optionalSize(bytes), optionalSize(s.PeakBytes), cpu, fmt.Sprint(s.Processes))
 	}
 	return t

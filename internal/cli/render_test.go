@@ -87,6 +87,19 @@ func TestPartialCPUIsNamed(t *testing.T) {
 	}
 }
 
+// The CPU of a period is the difference between two samples. The first one has nothing before it.
+func TestHistoryTable(t *testing.T) {
+	at := time.Now()
+	rows := historyTable([]agent.Sample{
+		{At: at, CPUSeconds: 1}, {At: at.Add(10 * time.Second), CPUSeconds: 6}, {At: at.Add(20 * time.Second), CPUSeconds: 6},
+	}).rows
+	for i, want := range []string{none, "50%", "0%"} {
+		if got := rows[i][3]; got != want {
+			t.Errorf("row %d: CPU %q, want %q", i, got, want)
+		}
+	}
+}
+
 func TestFrameFitsTheScreen(t *testing.T) {
 	now := time.Now()
 	view := monitorView{Host: platform.Host{CPUs: 1, MemoryTotal: 1 << 30, MemoryAvailable: 1 << 29}}
