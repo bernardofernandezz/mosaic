@@ -7,6 +7,10 @@ listed here.
 
 ## [Unreleased]
 
+### Added
+
+- Programs for ARM64, on Linux and Windows. CI runs all tests on both.
+
 ### Changed
 
 - Versions before v1.0.0 count up by one: v0.0.2 follows v0.0.1. A change that breaks scripts no longer waits for

@@ -39,7 +39,7 @@ It works with Claude Code, OpenAI Codex and OpenCode, and with any other agent t
 
 ## Install
 
-MOSAIC runs on Linux, WSL2 and Windows on x86-64. It needs no root and no Administrator rights.
+MOSAIC runs on Linux, WSL2 and Windows, on x86-64 and ARM64. It needs no root and no Administrator rights.
 
 ### Program
 
@@ -48,7 +48,11 @@ Download the file for your system from the [releases](https://github.com/bernard
 | Platform | File |
 | --- | --- |
 | Linux, WSL2 | `mosaic-<version>-linux-amd64` |
+| Linux on ARM64 | `mosaic-<version>-linux-arm64` |
 | Windows | `mosaic-<version>-windows-amd64.exe` |
+| Windows on ARM64 | `mosaic-<version>-windows-arm64.exe` |
+
+v0.0.1 has no files for ARM64. They come with the next release.
 
 Rename it to `mosaic`, or `mosaic.exe` on Windows, and put it into a directory of your `PATH`. On Linux, also make it
 executable with `chmod +x mosaic`.

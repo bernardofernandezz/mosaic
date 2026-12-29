@@ -44,8 +44,10 @@ jobs:
       fail-fast: false # a failure on one system says nothing about the other one
       matrix:
         include:
-          - { system: Linux, os: ubuntu-latest }
-          - { system: Windows, os: windows-latest }
+          - { system: Linux, os: ubuntu-latest, race: -race }
+          - { system: Linux ARM64, os: ubuntu-24.04-arm, race: -race }
+          - { system: Windows, os: windows-latest, race: -race }
+          - { system: Windows ARM64, os: windows-11-arm } # Go has no race detector for it
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -57,8 +59,8 @@ jobs:
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - name: Test with the race detector
-        run: go test -race ./...
+      - name: Test
+        run: go test ${{ matrix.race }} ./...
 
   # Builds the files of a release on every change, so that a tag is not the first time this runs.
   package:
