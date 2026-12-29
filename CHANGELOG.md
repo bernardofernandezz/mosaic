@@ -1,10 +1,16 @@
 # Changelog
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
-[Semantic Versioning](https://semver.org). Before v1.0.0 a MINOR version may change the local API, the
-JSON output and the configuration. Such a change is always listed here.
+[Semantic Versioning](https://semver.org). Before v1.0.0 every release takes the next number (v0.0.1, v0.0.2),
+and any of them may change the local API, the JSON output and the configuration. Such a change is always
+listed here.
 
 ## [Unreleased]
+
+### Changed
+
+- Versions before v1.0.0 count up by one: v0.0.2 follows v0.0.1. A change that breaks scripts no longer waits for
+  a MINOR version, so read this file before you update.
 
 ## [0.0.1] - 2026-12-29
 

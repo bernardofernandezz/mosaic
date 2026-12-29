@@ -49,7 +49,7 @@ b81e44f0a92c  opencode     leftover  70412      1    61.0 MiB   0%   3h 5m  ~/co
 
 ## Scripts
 
-These are promises. Changing one before v1.0.0 needs a MINOR version and an entry in the
+These are promises. Before v1.0.0 any version may change one, but never without an entry in the
 [changelog](../../CHANGELOG.md).
 
 - Results go to stdout. Errors and hints go to stderr.

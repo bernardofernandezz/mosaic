@@ -16,7 +16,7 @@ and of the driver is in [ADR 0006](../adr/0006-sqlite-without-cgo.md).
 - A damaged database is **moved aside, never deleted**, and the move is reported by `daemon status`.
 - A database from a newer MOSAIC is refused. MOSAIC does not guess at an unknown schema.
 
-Checkpoints and artifacts will be [files next to the database](05_checkpointing.md#where-it-is-stored) (v0.4.0). Data
+Checkpoints and artifacts will be [files next to the database](05_checkpointing.md#where-it-is-stored) (v0.0.5). Data
 that belongs to providers is measured by `storage status` and never modified.
 
 ## Data classes
@@ -27,7 +27,7 @@ Every file or record that MOSAIC touches belongs to one class, and clean-up must
 | --- | --- | --- |
 | Ephemeral and reconstructible | Resource samples | Delete by retention |
 | Persistent but replaceable | Finished runs, the audit log | Delete by retention, after the retention age |
-| Critical and recoverable | Checkpoints (v0.4.0), a damaged database | Never delete automatically |
+| Critical and recoverable | Checkpoints (v0.0.5), a damaged database | Never delete automatically |
 | Provider-managed | Transcripts, sessions, caches of an agent | Measure only |
 
 Data that fits no class is treated as critical.
