@@ -194,7 +194,7 @@ func run(ctx context.Context, o options, mode, program, home string) ([]metric, 
 		registry.Update(time.Now(), processes)
 		var total float64
 		for _, a := range registry.Agents() {
-			if _, bytes := a.Usage.Memory.Main(); bytes != nil {
+			if _, bytes := a.Usage.Memory.Primary(); bytes != nil {
 				total += float64(*bytes) / (1 << 20)
 			}
 		}
@@ -338,7 +338,7 @@ func (d *observer) look(ctx context.Context) ([]metric, error) {
 		}
 	}
 	var memory float64
-	if _, bytes := status.Usage.Memory.Main(); bytes != nil {
+	if _, bytes := status.Usage.Memory.Primary(); bytes != nil {
 		memory = float64(*bytes) / (1 << 20)
 	}
 	return []metric{

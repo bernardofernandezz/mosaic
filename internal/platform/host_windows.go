@@ -8,26 +8,6 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-type cpuReading struct{ busy, total uint64 }
-
-// performanceInformation is PERFORMANCE_INFORMATION. Sizes are in pages.
-type performanceInformation struct {
-	size              uint32
-	commitTotal       uintptr
-	commitLimit       uintptr
-	commitPeak        uintptr
-	physicalTotal     uintptr
-	physicalAvailable uintptr
-	systemCache       uintptr
-	kernelTotal       uintptr
-	kernelPaged       uintptr
-	kernelNonpaged    uintptr
-	pageSize          uintptr
-	handleCount       uint32
-	processCount      uint32
-	threadCount       uint32
-}
-
 // Host reads the state of the machine.
 func (r *Reader) Host() (Host, error) {
 	info := performanceInformation{size: uint32(unsafe.Sizeof(performanceInformation{}))}
@@ -44,10 +24,8 @@ func (r *Reader) Host() (Host, error) {
 		CommitUsed:      new(uint64(info.commitTotal) * page),
 		MemoryLow:       r.memoryLow(),
 	}
-	if now, ok := readHostCPU(); ok {
-		if before := r.hostCPU; before.total != 0 && now.total > before.total {
-			host.CPUPercent = new(100 * float64(now.busy-before.busy) / float64(now.total-before.total))
-		}
+	if now, ok := readCPUTimes(); ok {
+		host.CPUPercent = now.busyPercent(r.hostCPU)
 		r.hostCPU = now
 	}
 	return host, nil
@@ -64,15 +42,15 @@ func (r *Reader) memoryLow() *bool {
 	return new(low != 0)
 }
 
-func readHostCPU() (cpuReading, bool) {
+func readCPUTimes() (cpuTimes, bool) {
 	var idle, kernel, user windows.Filetime
 	ok, _, _ := procGetSystemTimes.Call(uintptr(unsafe.Pointer(&idle)), uintptr(unsafe.Pointer(&kernel)), uintptr(unsafe.Pointer(&user)))
 	if ok == 0 {
-		return cpuReading{}, false
+		return cpuTimes{}, false
 	}
 	// Kernel time includes idle time.
 	total := ticksOf(kernel) + ticksOf(user)
-	return cpuReading{busy: total - ticksOf(idle), total: total}, true
+	return cpuTimes{busy: total - ticksOf(idle), total: total}, true
 }
 
 // ReadEnvironment says where MOSAIC runs and what that limits.

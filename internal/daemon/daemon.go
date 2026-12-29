@@ -214,7 +214,7 @@ func (d *daemon) scan(ctx context.Context) {
 			d.closeMissing(ctx, now)
 		}
 		for _, a := range d.registry.Agents() {
-			if _, bytes := a.Usage.Memory.Main(); bytes != nil {
+			if _, bytes := a.Usage.Memory.Primary(); bytes != nil {
 				d.peaks[a.ID] = max(d.peaks[a.ID], *bytes)
 			}
 		}

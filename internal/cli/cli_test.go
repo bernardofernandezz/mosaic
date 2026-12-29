@@ -235,7 +235,7 @@ func TestDaemonStartsAndStops(t *testing.T) {
 	if status.Mode != "observe" || status.StateDir != string(h) || status.PID == 0 || status.Scans.Count == 0 || status.Scans.Failed != 0 {
 		t.Errorf("status: %+v", status)
 	}
-	if _, bytes := status.Usage.Memory.Main(); bytes == nil || *bytes == 0 {
+	if _, bytes := status.Usage.Memory.Primary(); bytes == nil || *bytes == 0 {
 		t.Errorf("the daemon does not know its own memory: %+v", status.Usage)
 	}
 	if r := h.run(t, "daemon", "run"); r.code != exitFailed || !strings.Contains(r.stderr, "another daemon already uses this state directory") {

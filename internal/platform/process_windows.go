@@ -18,22 +18,13 @@ import (
 // anti-cheat and security software react.
 const queryAccess = windows.PROCESS_QUERY_LIMITED_INFORMATION
 
-var (
-	kernel32                 = windows.NewLazySystemDLL("kernel32.dll")
-	procGetProcessMemoryInfo = kernel32.NewProc("K32GetProcessMemoryInfo")
-	procGetPerformanceInfo   = kernel32.NewProc("K32GetPerformanceInfo")
-	procGetSystemTimes       = kernel32.NewProc("GetSystemTimes")
-	procCreateMemoryNotice   = kernel32.NewProc("CreateMemoryResourceNotification")
-	procQueryMemoryNotice    = kernel32.NewProc("QueryMemoryResourceNotification")
-)
-
 // Reader reads the system. It remembers the previous reading where a difference is needed, and it
 // is not safe for concurrent use.
 type Reader struct {
 	user *windows.SID
 	// known holds what is slow to read and cannot change while a process lives.
 	known   map[Identity]knownProcess
-	hostCPU cpuReading
+	hostCPU cpuTimes
 	// lowMemory is a system object that says whether memory is short. Zero if it is not available.
 	lowMemory windows.Handle
 }
@@ -123,17 +114,6 @@ func (r *Reader) read(entry *windows.ProcessEntry32, inspect func(string) bool) 
 	return p, facts, nil
 }
 
-// Memory measures one process. The open handle pins the process, so the PID cannot be reused
-// between the check and the measurement.
-func (r *Reader) Memory(id Identity) (Memory, error) {
-	handle, err := openIdentity(id)
-	if err != nil {
-		return Memory{}, err
-	}
-	defer windows.CloseHandle(handle)
-	return memoryOf(handle)
-}
-
 // Describe reads the facts about a process that do not change. Windows documents no way to read
 // the working directory of another process.
 func (r *Reader) Describe(id Identity) (Details, error) {
@@ -145,9 +125,6 @@ func (r *Reader) Describe(id Identity) (Details, error) {
 	path, err := imagePath(handle)
 	return Details{Executable: path}, err
 }
-
-// GroupMemory is always nil. Only processes started inside a job have group accounting.
-func (r *Reader) GroupMemory(string) *uint64 { return nil }
 
 // openIdentity opens a process and checks that it is still the same one.
 func openIdentity(id Identity) (windows.Handle, error) {
@@ -265,58 +242,6 @@ func argumentsOf(handle windows.Handle) []string {
 			return nil
 		}
 		return args[1:]
-	}
-	return nil
-}
-
-// memoryCounters is PROCESS_MEMORY_COUNTERS_EX2. The last two fields exist since Windows 10 22H2
-// with the update of September 2023.
-type memoryCounters struct {
-	size                  uint32
-	pageFaults            uint32
-	peakWorkingSet        uintptr
-	workingSet            uintptr
-	quotaPeakPagedPool    uintptr
-	quotaPagedPool        uintptr
-	quotaPeakNonPagedPool uintptr
-	quotaNonPagedPool     uintptr
-	pagefileUsage         uintptr
-	peakPagefileUsage     uintptr
-	privateUsage          uintptr
-	privateWorkingSet     uintptr
-	sharedCommit          uint64
-}
-
-func memoryOf(handle windows.Handle) (Memory, error) {
-	var counters memoryCounters
-	full := uint32(unsafe.Sizeof(counters))
-	short := uint32(unsafe.Offsetof(counters.privateWorkingSet))
-	private := true
-	err := queryMemory(handle, &counters, full)
-	if err != nil {
-		// Older systems reject the long structure.
-		private = false
-		counters = memoryCounters{}
-		err = queryMemory(handle, &counters, short)
-	}
-	if err != nil {
-		return Memory{}, fmt.Errorf("read process memory: %w", err)
-	}
-	m := Memory{
-		Resident: new(uint64(counters.workingSet)),
-		Commit:   new(uint64(counters.privateUsage)),
-	}
-	if private {
-		m.Private = new(uint64(counters.privateWorkingSet))
-	}
-	return m, nil
-}
-
-func queryMemory(handle windows.Handle, counters *memoryCounters, size uint32) error {
-	counters.size = size
-	ok, _, err := procGetProcessMemoryInfo.Call(uintptr(handle), uintptr(unsafe.Pointer(counters)), uintptr(size))
-	if ok == 0 {
-		return err
 	}
 	return nil
 }

@@ -192,7 +192,7 @@ func processTable(members []agent.Member, now time.Time) *table {
 	for _, m := range members {
 		present[m.PID] = true
 		if !m.Zombie {
-			measure, _ = m.Memory.Main()
+			measure, _ = m.Memory.Primary()
 		}
 	}
 	t := &table{header: []string{">PID", "NAME", ">" + measureTitle(measure), ">CPU TIME", ">AGE"}}
@@ -215,7 +215,7 @@ func processTable(members []agent.Member, now time.Time) *table {
 			if depth > 0 {
 				name = strings.Repeat("  ", depth-1) + "└ " + name
 			}
-			_, bytes := m.Memory.Main()
+			_, bytes := m.Memory.Primary()
 			cpu := time.Duration(m.CPUSeconds * float64(time.Second)).Round(100 * time.Millisecond)
 			t.add(fmt.Sprint(m.PID), name, optionalSize(bytes), cpu.String(), span(now.Sub(m.StartedAt)))
 			add(m.PID, depth+1)
@@ -256,11 +256,11 @@ func (a *app) agentsHistory() *cobra.Command {
 }
 
 func historyTable(samples []agent.Sample) *table {
-	measure, _ := samples[len(samples)-1].Memory.Main()
+	measure, _ := samples[len(samples)-1].Memory.Primary()
 	t := &table{header: []string{"TIME", ">" + measureTitle(measure), ">PEAK", ">" + cpuTitle(), ">PROCS"}}
 	before := samples[0]
 	for _, s := range samples {
-		_, bytes := s.Memory.Main()
+		_, bytes := s.Memory.Primary()
 		cpu := none
 		if elapsed := s.At.Sub(before.At).Seconds(); elapsed > 0 {
 			cpu = percent(new(100 * max(0, s.CPUSeconds-before.CPUSeconds) / elapsed))

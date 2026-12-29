@@ -7,12 +7,9 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
-	"time"
 
 	"golang.org/x/sys/unix"
 )
-
-type cpuReading struct{ busy, total uint64 }
 
 // Host reads the state of the machine.
 func (r *Reader) Host() (Host, error) {
@@ -32,55 +29,36 @@ func (r *Reader) Host() (Host, error) {
 		SwapUsed:        new(sizes["SwapTotal"] - sizes["SwapFree"]),
 		Pressure:        readPressure(),
 	}
-	if now, err := readHostCPU(); err == nil {
-		if before := r.hostCPU; before.total != 0 && now.total > before.total {
-			host.CPUPercent = new(100 * float64(now.busy-before.busy) / float64(now.total-before.total))
-		}
+	if now, err := readCPUTimes(); err == nil {
+		host.CPUPercent = now.busyPercent(r.hostCPU)
 		r.hostCPU = now
 	}
 	return host, nil
 }
 
-func readHostCPU() (cpuReading, error) {
+func readCPUTimes() (cpuTimes, error) {
 	content, err := os.ReadFile("/proc/stat")
 	if err != nil {
-		return cpuReading{}, err
+		return cpuTimes{}, err
 	}
 	line, _, _ := strings.Cut(string(content), "\n")
 	fields := strings.Fields(line)
 	if len(fields) < 9 || fields[0] != "cpu" {
-		return cpuReading{}, errors.New("unexpected format of /proc/stat")
+		return cpuTimes{}, errors.New("unexpected format of /proc/stat")
 	}
-	var reading cpuReading
+	var times cpuTimes
 	// user, nice, system, idle, iowait, irq, softirq, steal. Guest time is already part of user.
 	for i, field := range fields[1:9] {
 		n, err := strconv.ParseUint(field, 10, 64)
 		if err != nil {
-			return cpuReading{}, fmt.Errorf("unexpected format of /proc/stat: %w", err)
+			return cpuTimes{}, fmt.Errorf("unexpected format of /proc/stat: %w", err)
 		}
-		reading.total += n
+		times.total += n
 		if i != 3 && i != 4 {
-			reading.busy += n
+			times.busy += n
 		}
 	}
-	return reading, nil
-}
-
-func bootTime() (time.Time, error) {
-	content, err := os.ReadFile("/proc/stat")
-	if err != nil {
-		return time.Time{}, fmt.Errorf("read the boot time: %w", err)
-	}
-	for line := range strings.Lines(string(content)) {
-		if value, ok := strings.CutPrefix(line, "btime "); ok {
-			seconds, err := strconv.ParseInt(strings.TrimSpace(value), 10, 64)
-			if err != nil {
-				return time.Time{}, fmt.Errorf("read the boot time: %w", err)
-			}
-			return time.Unix(seconds, 0).UTC(), nil
-		}
-	}
-	return time.Time{}, errors.New("read the boot time: /proc/stat has no btime")
+	return times, nil
 }
 
 // readPressure returns nil if the kernel has no PSI, or has it switched off.

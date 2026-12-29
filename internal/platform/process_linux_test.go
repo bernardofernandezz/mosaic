@@ -41,28 +41,6 @@ func TestParseStat(t *testing.T) {
 	}
 }
 
-func TestGroupMemoryStaysInsideTheCgroupTree(t *testing.T) {
-	r := newReader(t)
-	for _, group := range []string{"", "/", "/..", "/../../etc", "/a/../../../etc"} {
-		if v := r.GroupMemory(group); v != nil {
-			t.Errorf("group %q returned %d", group, *v)
-		}
-	}
-}
-
-func TestKernelKind(t *testing.T) {
-	for release, want := range map[string]string{
-		"6.18.58.1-microsoft-standard-WSL2": "wsl2",
-		"5.10.16.3-microsoft-standard":      "wsl2",
-		"4.4.0-19041-Microsoft":             "wsl1",
-		"6.14.0-29-generic":                 "native",
-	} {
-		if got := kernelKind(release); got != want {
-			t.Errorf("%s: %s, want %s", release, got, want)
-		}
-	}
-}
-
 func TestProgramName(t *testing.T) {
 	for _, c := range []struct{ argv0, short, want string }{
 		{"/home/u/.local/bin/claude", "2.1.358", "claude"},
@@ -87,7 +65,7 @@ func TestProgramName(t *testing.T) {
 func TestTitleIsNotAName(t *testing.T) {
 	cmd := exec.Command(testBinary)
 	cmd.Args = []string{"npm exec @scope/server --key=secret"}
-	cmd.Env = append(os.Environ(), "MOSAIC_TEST_CHILD=wait")
+	cmd.Env = append(os.Environ(), "MOSAIC_TEST_ROLE=wait")
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		t.Fatal(err)

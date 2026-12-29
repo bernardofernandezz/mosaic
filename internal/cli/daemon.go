@@ -124,7 +124,7 @@ func (a *app) daemonStatus() *cobra.Command {
 			if a.json {
 				return a.printJSON(status)
 			}
-			measure, bytes := status.Usage.Memory.Main()
+			measure, bytes := status.Usage.Memory.Primary()
 			scans := status.Scans
 			list := [][2]string{
 				{"daemon", fmt.Sprintf("running for %s, process %d, version %s", span(time.Since(status.StartedAt)), status.PID, status.Version)},

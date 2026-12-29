@@ -186,7 +186,7 @@ func cpuTitle() string {
 func mainMeasure(agents []agent.Agent) string {
 	for _, a := range agents {
 		if a.Usage != nil {
-			measure, _ := a.Usage.Memory.Main()
+			measure, _ := a.Usage.Memory.Primary()
 			return measure
 		}
 	}
@@ -221,7 +221,7 @@ func agentTable(agents []agent.Agent, now time.Time, live bool) *table {
 			}
 			processes, memory, cpu := none, none, none
 			if a.Usage != nil {
-				_, bytes := a.Usage.Memory.Main()
+				_, bytes := a.Usage.Memory.Primary()
 				processes, memory, cpu = fmt.Sprint(a.Usage.Processes), optionalSize(bytes), percent(a.Usage.CPUPercent)
 			}
 			row := []string{a.ID, name, state(a), fmt.Sprint(a.Process.PID), processes, memory}
