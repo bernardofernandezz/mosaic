@@ -1,0 +1,114 @@
+/* Brand tokens and shared glass surfaces. Imported by landing.css and docs.css. */
+@theme {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Consolas, monospace;
+
+  --breakpoint-tablet: 47.5625rem;
+  --breakpoint-desktop: 73.8125rem;
+
+  --color-ground: #050507;
+  --color-panel: #0b0b0f;
+  --color-raised: #1f232a;
+  --color-edge: #23262e;
+  --color-line: #15171c;
+  --color-bright: #f5f5f5;
+  --color-muted: #92949d;
+  --color-faint: #7f828c;
+  --color-violet: #655bff;
+  --color-lilac: #9a94ff;
+  /* Every violet area. This one number says how much of the ground shows through. */
+  --color-tint: color-mix(in srgb, var(--color-violet) 50%, transparent);
+  --color-tint-edge: color-mix(in srgb, var(--color-lilac) 70%, transparent);
+
+  /* Search dialog tokens (shared between landing and docs). */
+  --color-fd-background: var(--color-ground);
+  --color-fd-foreground: var(--color-bright);
+  --color-fd-muted: hsl(0, 0%, 12.9%);
+  --color-fd-muted-foreground: var(--color-muted);
+  --color-fd-popover: var(--color-panel);
+  --color-fd-popover-foreground: hsl(0, 0%, 86.9%);
+  --color-fd-card: var(--color-panel);
+  --color-fd-card-foreground: hsl(0, 0%, 98%);
+  --color-fd-border: var(--color-edge);
+  --color-fd-primary: var(--color-lilac);
+  --color-fd-primary-foreground: hsl(0, 0%, 9%);
+  --color-fd-secondary: hsl(0, 0%, 12.9%);
+  --color-fd-secondary-foreground: hsl(0, 0%, 92%);
+  --color-fd-accent: hsla(0, 0%, 40.9%, 30%);
+  --color-fd-accent-foreground: hsl(0, 0%, 90%);
+  --color-fd-ring: var(--color-lilac);
+  --color-fd-overlay: hsla(0, 0%, 0%, 0.2);
+
+  --animate-fd-fade-in: fd-fade-in 300ms ease;
+  --animate-fd-fade-out: fd-fade-out 300ms ease;
+  --animate-fd-dialog-in: fd-dialog-in 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-fd-dialog-out: fd-dialog-out 300ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes fd-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes fd-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  @keyframes fd-dialog-in {
+    from { transform: scale(1.06); opacity: 0; }
+    to { transform: scale(1); }
+  }
+  @keyframes fd-dialog-out {
+    from { transform: scale(1); }
+    to { transform: scale(1.04); opacity: 0; }
+  }
+}
+
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    border-color: var(--color-fd-border, currentColor);
+  }
+}
+
+@utility fd-scroll-container {
+  &::-webkit-scrollbar { width: 5px; height: 5px; }
+  &::-webkit-scrollbar-thumb { border-radius: 5px; background: var(--color-fd-border); }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-corner { display: none; }
+}
+
+/* The surface of a pane: light falls on the upper left edge and leaves at the lower right one. */
+@utility glass {
+  border: 1px solid rgb(255 255 255 / 0.13);
+  background: linear-gradient(115deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02) 38%, rgb(255 255 255 / 0.05));
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.2),
+    inset -1px -1px 0 rgb(255 255 255 / 0.07),
+    inset 0 0 14px rgb(255 255 255 / 0.05),
+    0 8px 20px rgb(0 0 0 / 0.3);
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-panel);
+    backdrop-filter: none !important;
+  }
+}
+
+/* The lens lies on another pane, so it is brighter and casts no shadow. */
+.lens .glass {
+  background: linear-gradient(115deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.06) 45%, rgb(255 255 255 / 0.12));
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.38),
+    inset -1px -1px 0 rgb(255 255 255 / 0.12);
+}
+
+/* The pane that crosses the processes. It carries the light of the brand on its edges. */
+.glass.sweep {
+  border-color: rgb(255 255 255 / 0.22);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-lilac) 34%, transparent),
+    color-mix(in srgb, var(--color-violet) 7%, transparent) 26% 72%,
+    color-mix(in srgb, var(--color-violet) 40%, transparent)
+  );
+  box-shadow:
+    inset 2px 0 1px rgb(255 255 255 / 0.4),
+    inset -1px 0 1px rgb(255 255 255 / 0.22),
+    0 0 70px color-mix(in srgb, var(--color-violet) 14%, transparent);
+}

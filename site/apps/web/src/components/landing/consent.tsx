@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 
-import { onGitHub } from "@/lib/links";
-
 import { section, small, TextLink } from "./ui";
 
 const say = "max-w-[1080px] text-[clamp(30px,4.4vw,60px)] leading-[1.12] font-semibold tracking-[-.04em]";
@@ -15,7 +13,7 @@ const costs = [
 
 export function Consent() {
   return (
-    <section className={section}>
+    <section id="safety" className={`${section} scroll-mt-24`}>
       <h2 className={`mb-[.55em] text-balance text-bright ${say}`}>“Wait, will it kill my agents?”</h2>
       <p className={`text-[#7b7f87] ${say}`}>
         <Loud>No.</Loud> This version <Loud>only observes.</Loud> It never limits, suspends or ends a process of an agent. An agent
@@ -49,7 +47,7 @@ export function Consent() {
         </table>
         <p className={`mt-4 ${small}`}>
           Medians of three 30-second runs with eight synthetic agents on one Core i7-12700T.{" "}
-          <TextLink href={onGitHub("benchmarks/README.md#results")}>Method and full results</TextLink>
+          <TextLink href="/docs/user/benchmarks#results">Method and full results</TextLink>
         </p>
       </div>
     </section>

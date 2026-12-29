@@ -2,6 +2,7 @@
 
 ## Using MOSAIC
 
+- [Install and first run](../README.md#install): the program, the first commands, and what they do to your agents
 - [Commands](user/cli.md): what each one does, how to read the output, and what scripts can rely on
 - [Configuration](user/configuration.md): settings, your own agents, environment variables, files
 - [Platforms](user/platforms.md): what works on Linux, WSL2 and Windows, and known limitations
