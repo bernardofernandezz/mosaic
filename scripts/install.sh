@@ -9,6 +9,8 @@
 #   MOSAIC_VERSION      the release to install, for example v0.0.1. Without it, the latest one
 #   MOSAIC_INSTALL_DIR  another directory for the program
 #
+# They belong in front of sh:  curl ... | MOSAIC_VERSION=v0.0.1 sh
+#
 # Everything is in a function that the last line calls, so that a download that breaks off runs nothing.
 set -eu
 
