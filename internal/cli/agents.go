@@ -54,7 +54,7 @@ func scanOnce() ([]agent.Agent, error) {
 		return nil, err
 	}
 	registry := agent.NewRegistry(settings.Integrations, reader, os.Getpid())
-	processes, err := reader.Processes(registry.Interesting)
+	processes, err := reader.Processes(registry.Candidate)
 	if err != nil {
 		return nil, err
 	}

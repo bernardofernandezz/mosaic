@@ -67,7 +67,7 @@ func diagnose(ctx context.Context) diagnosis {
 	d := diagnosis{Build: readBuild()}
 	d.Environment = platform.ReadEnvironment()
 	d.Capabilities.Capabilities = platform.Capabilities()
-	d.Integrations = agent.BuiltIn()
+	d.Integrations = agent.BuiltIn(os.Getenv)
 	add := func(name, result, message string) { d.Checks = append(d.Checks, check{name, result, message}) }
 
 	add("platform", checkOK, fmt.Sprintf("%s, %s, %s", d.Environment.Version, d.Environment.Arch, d.Environment.Kind))

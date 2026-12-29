@@ -32,7 +32,7 @@ type Event struct {
 type Sample struct {
 	At     time.Time       `json:"at"`
 	Memory platform.Memory `json:"memory"`
-	// PeakBytes is the highest main measure since the previous sample.
+	// PeakBytes is the highest primary measure since the previous sample.
 	PeakBytes  *uint64 `json:"peak_bytes"`
 	CPUSeconds float64 `json:"cpu_seconds"`
 	Processes  int     `json:"processes"`

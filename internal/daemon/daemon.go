@@ -202,7 +202,7 @@ func (d *daemon) scan(ctx context.Context) {
 	ctx = context.WithoutCancel(ctx) // it takes milliseconds, so it is finished and not interrupted
 	now := time.Now().UTC()
 	d.scans.Count++
-	processes, err := d.reader.Processes(d.registry.Interesting)
+	processes, err := d.reader.Processes(d.registry.Candidate)
 	if err != nil {
 		// Without a complete table nothing can be concluded, least of all that something exited.
 		d.scans.Failed++

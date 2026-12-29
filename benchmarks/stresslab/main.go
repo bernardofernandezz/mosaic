@@ -187,7 +187,7 @@ func run(ctx context.Context, o options, mode, program, home string) ([]metric, 
 	var samples, memory, peak, cpuPressure, memoryPressure float64
 	begin := time.Now()
 	for tick := time.NewTicker(time.Second); time.Since(begin) < o.duration-time.Second; <-tick.C {
-		processes, err := reader.Processes(registry.Interesting)
+		processes, err := reader.Processes(registry.Candidate)
 		if err != nil {
 			return nil, err
 		}

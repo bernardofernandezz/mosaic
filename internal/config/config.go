@@ -167,7 +167,7 @@ func (f *file) check() (Config, error) {
 	case f.Storage.MaxSizeMiB < 16 || f.Storage.MaxSizeMiB > 65536:
 		return Config{}, fmt.Errorf("storage.max_size_mib must be between 16 and 65536, not %d", f.Storage.MaxSizeMiB)
 	}
-	integrations := agent.BuiltIn()
+	integrations := agent.BuiltIn(os.Getenv)
 	taken := map[string]string{}
 	for _, known := range integrations {
 		for _, program := range known.Programs {

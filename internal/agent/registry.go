@@ -8,60 +8,10 @@ import (
 	"fmt"
 	"maps"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/bernardofernandezz/mosaic/internal/platform"
 )
-
-// Agent is one run of a coding agent: its first process and everything that process started.
-type Agent struct {
-	ID          string `json:"id"`
-	Integration string `json:"integration"`
-	Level       Level  `json:"level"`
-	Phase       Phase  `json:"phase"`
-	// Outcome is nil while the agent runs.
-	Outcome *Outcome `json:"outcome"`
-	// Process is the first process of the run.
-	Process platform.Identity `json:"process"`
-	// ParentID is the agent that started this one, if there is one.
-	ParentID   *string `json:"parent_id"`
-	Executable *string `json:"executable"`
-	// Project is the working directory at the time of discovery. Nil where the system does not tell.
-	Project    *string    `json:"project"`
-	StartedAt  time.Time  `json:"started_at"`
-	LastSeenAt time.Time  `json:"last_seen_at"`
-	ExitedAt   *time.Time `json:"exited_at"`
-	// Usage is the latest measurement. Nil for a recorded run that is not being measured.
-	Usage *Usage `json:"usage"`
-}
-
-// Usage is what an agent used at one moment, nested agents excluded.
-type Usage struct {
-	MeasuredAt time.Time       `json:"measured_at"`
-	Memory     platform.Memory `json:"memory"`
-	// CPUPercent is the average since the previous measurement. 100 is one full CPU. Nil if there
-	// is no previous measurement.
-	CPUPercent *float64 `json:"cpu_percent"`
-	// CPUSeconds is the total for the run, as far as the system still knew it at discovery.
-	CPUSeconds float64 `json:"cpu_seconds"`
-	Processes  int     `json:"processes"`
-	// Zombies are processes that ended and were never collected by their parent.
-	Zombies int `json:"zombies"`
-	// Unmeasured counts processes whose memory could not be read. Above zero, totals are too low.
-	Unmeasured int `json:"unmeasured_processes"`
-}
-
-// Member is one process of an agent.
-type Member struct {
-	platform.Identity
-	Parent     int             `json:"parent_pid"`
-	Name       string          `json:"name"`
-	StartedAt  time.Time       `json:"started_at"`
-	Zombie     bool            `json:"zombie"`
-	Memory     platform.Memory `json:"memory"`
-	CPUSeconds float64         `json:"cpu_seconds"`
-}
 
 // Probe reads facts about single processes. *platform.Reader is the real one.
 type Probe interface {
@@ -108,19 +58,18 @@ func NewRegistry(integrations []Integration, probe Probe, self int) *Registry {
 	}
 }
 
-// Interesting reports whether a program name could belong to an agent. The platform reads slow
+// Candidate reports whether a program name could belong to an agent. The platform reads slow
 // details only for those.
-func (r *Registry) Interesting(name string) bool {
+func (r *Registry) Candidate(name string) bool {
 	return r.matcher[name] != "" || IsInterpreter(name)
 }
 
 // Update compares a new process table with what is known.
 func (r *Registry) Update(now time.Time, processes []platform.Process) Changes {
 	t := newTable(processes)
-	var started, exited, cleared []string
-
-	owners := r.assign(t, now, &started)
+	owners, started := r.assign(t, now)
 	groups := r.claimGroups(t, owners)
+	var exited, cleared []string
 	for id, a := range r.agents {
 		if a.Phase != PhaseRunning {
 			continue
@@ -146,47 +95,6 @@ func (r *Registry) Update(now time.Time, processes []platform.Process) Changes {
 	return result
 }
 
-// assign gives every process at most one owner and starts new agents.
-func (r *Registry) assign(t table, now time.Time, started *[]string) map[platform.Identity]string {
-	owners := make(map[platform.Identity]string, len(t))
-	var ownerOf func(p *platform.Process) string
-	ownerOf = func(p *platform.Process) string {
-		if owner, done := owners[p.Identity]; done {
-			return owner
-		}
-		owners[p.Identity] = "" // ends a loop, should the table contain one
-		if p.PID == r.self {
-			return ""
-		}
-		parent, owner := t.parent(p), ""
-		if parent != nil {
-			owner = ownerOf(parent)
-		}
-		if owner == "" {
-			owner = r.owners[p.Identity] // an orphan still belongs to its agent
-		}
-		id := r.idOf(p.Identity)
-		if r.agents[id] != nil {
-			owner = id
-		} else if name := r.matcher.match(p); name != "" && !p.Zombie {
-			// A launcher starts its program directly, and both are one agent. An agent that runs
-			// another one of its own kind does so through a shell.
-			if owner == "" || parent == nil || r.matcher.match(parent) != name {
-				r.agents[id] = r.begin(id, name, p, owner, now)
-				*started = append(*started, id)
-				owner = id
-			}
-		}
-		owners[p.Identity] = owner
-		return owner
-	}
-	for _, p := range t {
-		ownerOf(p)
-	}
-	maps.DeleteFunc(owners, func(_ platform.Identity, owner string) bool { return owner == "" })
-	return owners
-}
-
 func (r *Registry) begin(id, integration string, p *platform.Process, parent string, now time.Time) *tracked {
 	details, _ := r.probe.Describe(p.Identity) // what cannot be read stays nil
 	a := &tracked{fresh: true, Agent: Agent{
@@ -208,49 +116,6 @@ func (r *Registry) begin(id, integration string, p *platform.Process, parent str
 func (r *Registry) idOf(p platform.Identity) string {
 	sum := sha256.Sum256(fmt.Appendf(nil, "%s/%d/%d", r.probe.BootID(), p.PID, p.Start))
 	return hex.EncodeToString(sum[:6])
-}
-
-// claimGroups finds agents with a cgroup of their own and gives them every process in it. That
-// catches orphans from before MOSAIC was started. The result maps agent IDs to cgroups.
-func (r *Registry) claimGroups(t table, owners map[platform.Identity]string) map[string]string {
-	groups := map[string]string{}
-	for id, a := range r.agents {
-		root := t[a.Process.PID]
-		if !t.alive(a.Process) || !r.ownsGroup(t, root) {
-			continue
-		}
-		groups[id] = root.Group
-		for _, p := range t {
-			if owners[p.Identity] == "" && p.PID != r.self && within(p.Group, root.Group) {
-				owners[p.Identity] = id
-			}
-		}
-	}
-	return groups
-}
-
-// ownsGroup reports whether a cgroup was made for this process: nothing in it is older, its parent
-// is outside, and no other agent is inside.
-func (r *Registry) ownsGroup(t table, root *platform.Process) bool {
-	if root.Group == "" || root.Group == "/" {
-		return false
-	}
-	if parent := t.parent(root); parent != nil && within(parent.Group, root.Group) {
-		return false
-	}
-	for _, p := range t {
-		if p.PID == root.PID || !within(p.Group, root.Group) {
-			continue
-		}
-		if p.Start < root.Start || r.agents[r.idOf(p.Identity)] != nil {
-			return false
-		}
-	}
-	return true
-}
-
-func within(group, outer string) bool {
-	return group == outer || strings.HasPrefix(group, outer+"/")
 }
 
 // measure reads memory and CPU for every process that belongs to an agent.
@@ -345,31 +210,4 @@ func optional(s string) *string {
 		return nil
 	}
 	return &s
-}
-
-// table is a process table by PID.
-type table map[int]*platform.Process
-
-func newTable(processes []platform.Process) table {
-	t := make(table, len(processes))
-	for i := range processes {
-		t[processes[i].PID] = &processes[i]
-	}
-	return t
-}
-
-// alive reports whether exactly this process runs, not a later one with the same PID.
-func (t table) alive(id platform.Identity) bool {
-	p := t[id.PID]
-	return p != nil && p.Start == id.Start && !p.Zombie
-}
-
-// parent returns the real parent, or nil. The reported PID can belong to a later process, because
-// Windows never updates it after the parent has died.
-func (t table) parent(p *platform.Process) *platform.Process {
-	parent := t[p.Parent]
-	if parent == nil || parent.PID == p.PID || parent.Start > p.Start {
-		return nil
-	}
-	return parent
 }
