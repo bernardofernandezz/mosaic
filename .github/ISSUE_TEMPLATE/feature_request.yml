@@ -1,0 +1,32 @@
+name: Feature request
+description: Something that MOSAIC should do
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The [roadmap](https://github.com/bernardofernandezz/mosaic/blob/main/docs/roadmap.md) has what is planned and what is out of scope.
+        For an agent that MOSAIC does not know, a [few lines of configuration](https://github.com/bernardofernandezz/mosaic/blob/main/docs/user/configuration.md#your-own-agents) are enough.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What do you want to do, and what stops you today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What would help? A command and its output say more than a description.
+    validations:
+      required: true
+  - type: checkboxes
+    id: systems
+    attributes:
+      label: Where you need it
+      options:
+        - label: Linux
+        - label: WSL2
+        - label: Windows
