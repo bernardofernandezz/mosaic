@@ -11,12 +11,25 @@
 ## Working on MOSAIC
 
 - [Development](operations/development.md): set up, run, test, and recipes for common changes
-- [Architecture](internals/architecture.md): packages, process identity, discovery, accounting, storage, local API
-- [Lifecycle](internals/lifecycle.md): runs and sessions, and the states of an agent
-- [Operating systems](internals/operating-systems.md): what Linux, Windows and WSL2 really do
-- [Agent providers](internals/providers.md): what Claude Code, Codex and OpenCode offer
-- [Command line style](internals/cli-style.md): how output and error messages are written
-- [Glossary](internals/glossary.md): the words of this project, and its data classes
-- [Decision records](adr/README.md): why it is built this way
 - [Release](operations/release.md): from the changelog to the published programs
+- [Decision records](adr/README.md): why it is built this way
 - [Roadmap](roadmap.md): scope, versions and their exit criteria, risks
+
+### Internals, in reading order
+
+Decisions, constraints and traps that the code alone does not show. [AGENTS.md](../AGENTS.md#documentation) says what
+belongs here and what does not.
+
+- [00 Glossary](internals/00_glossary.md): the words of this project
+- [01 Architecture](internals/01_architecture.md): packages, one scan, the daemon process
+- [02 Resource observation](internals/02_resource-observation.md): what each number means, and capabilities
+- [03 Agent integrations](internals/03_agent-integrations.md): rules for integrations, and what the providers offer
+- [04 Workload lifecycle](internals/04_workload-lifecycle.md): process identity, discovery, ownership, states
+- [05 Checkpointing](internals/05_checkpointing.md): when a checkpoint counts, and where it is stored. Planned
+- [06 Policy and safety](internals/06_policy-and-safety.md): what has to be true before MOSAIC changes an agent. Planned
+- [07 Persistence](internals/07_persistence.md): tables, data classes, migrations, retention
+- [08 API, command line and live view](internals/08_api-cli-tui.md): endpoints, contracts, style of the output
+- [09 Security](internals/09_security.md): where a small change would break the promises of SECURITY.md
+- [10 Testing](internals/10_testing.md): layers, stand-ins, traps, failure cases
+- [11 Performance](internals/11_performance.md): where a read belongs, and how to measure
+- [12 Operations](internals/12_operations.md): private instances, diagnosis, recovery

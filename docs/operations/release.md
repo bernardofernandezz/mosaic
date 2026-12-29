@@ -1,7 +1,9 @@
 # Release
 
-The version inside the program comes from the Git tag. There is no constant to edit. Which number comes next is in
-[CLAUDE.md](../../CLAUDE.md#10-versioning-rules).
+The version inside the program comes from the Git tag. There is no constant to edit.
+
+MOSAIC uses [Semantic Versioning](https://semver.org) with a `v` in front: PATCH fixes, MINOR adds, MAJOR breaks. Before
+v1.0.0 a MINOR may break the API, the JSON or the configuration, and the changelog says so.
 
 1. Check that the last CI run on `main` passed on Linux and Windows.
 2. In [CHANGELOG.md](../../CHANGELOG.md), move the entries under `Unreleased` to the new version and write the date.

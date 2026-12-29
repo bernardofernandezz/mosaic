@@ -24,7 +24,7 @@ Two entities. A **run** is one process tree from start to exit, and it is what a
 | Outcome | exited run | `unknown`, `completed`, `failed` |
 | Session state | session | `live`, `hibernated`, `restoring`, `archived` |
 
-Each of the ten words has its place on one axis. [Lifecycle](../internals/lifecycle.md) has the
+Each of the ten words has its place on one axis. [Lifecycle](../internals/04_workload-lifecycle.md) has the
 transitions.
 
 v0.0.1 implements runs with the phases `running` and `exited` and the outcome `unknown`. The code contains

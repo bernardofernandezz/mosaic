@@ -102,8 +102,10 @@ The program has two roles, a command line and a daemon that runs as your user. A
 process table, finds the agents in it by their program names, and gives every other process to the agent that started
 it. Memory is measured for those processes only. `mosaic discover` does the same once, without a daemon.
 
-[Architecture](docs/internals/architecture.md) describes the packages, how a process is identified, and how each number
-is obtained. The [decision records](docs/adr/README.md) say why.
+[Architecture](docs/internals/01_architecture.md) describes the packages,
+[Workload lifecycle](docs/internals/04_workload-lifecycle.md) how a process is identified, and
+[Resource observation](docs/internals/02_resource-observation.md) how each number is obtained. The
+[decision records](docs/adr/README.md) say why.
 
 ## Develop
 
@@ -121,7 +123,7 @@ common changes.
 ## Contribute
 
 Bug reports, fixes and new integrations are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Coding agents, and
-the people who use them here, follow [CLAUDE.md](CLAUDE.md). Report security problems
+the people who use them here, follow [AGENTS.md](AGENTS.md). Report security problems
 [privately](SECURITY.md#reporting-a-vulnerability).
 
 ## License

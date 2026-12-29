@@ -6,7 +6,8 @@ import (
 	"time"
 )
 
-// Phase is where a run stands. docs/internals/lifecycle.md has the phases that later versions add.
+// Phase is where a run stands. docs/internals/04_workload-lifecycle.md has the phases that later
+// versions add.
 type Phase string
 
 // The phases that this version can observe.

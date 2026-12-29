@@ -1,4 +1,32 @@
-# Agent providers
+# Agent integrations
+
+An integration is data: a name, the names of its programs, and the directories of its provider. Adding one needs no
+code, and users can add their own in the [configuration](../user/configuration.md#your-own-agents). The steps for a
+built-in one are in [Development](../operations/development.md#recipes).
+
+What MOSAIC may do with an agent depends on its [level](04_workload-lifecycle.md#level-of-a-run). In v0.0.1 every
+agent is `observable`: found, measured, never modified.
+
+## Rules for every integration
+
+1. It **declares** its features: `discovery`, `usage`, `storage`, `session`, `activity`, `checkpoint`, `resume`. The
+   last four are false for every integration in v0.0.1. Core code reads the declaration and never tests the
+   provider's name.
+2. Only documented provider interfaces are used. Transcripts and session files are never parsed.
+3. Provider events are untrusted input. An unknown or malformed event is logged and dropped.
+4. An idle signal is information, not permission to stop anything.
+5. If the provider did not confirm an action, the action failed.
+
+A feature that is declared and does not work is a bug. One that is missing is a limit, and the declaration is how
+the rest of MOSAIC learns about it.
+
+**Only the command line knows where moved provider data is.** Providers let users move their data with variables such
+as `CLAUDE_CONFIG_DIR`, and a daemon that systemd started [does not see them](01_architecture.md#the-daemon-process).
+`storage status` therefore measures in the process of the command. In the daemon, and in the integrations that
+`GET /v1/capabilities` returns, the directory can be the default although the data is somewhere else. Nothing in the
+daemon may rely on it before that is solved.
+
+## What the providers offer
 
 What Claude Code, OpenAI Codex and OpenCode offer to a program that watches them. The facts come from the
 documentation at the end of this page. What we measured ourselves is marked **measured**. All of it was checked in
@@ -13,7 +41,7 @@ December 2026.
 | Native unload | none | a thread unloads 60 s after its last subscriber left | not found |
 | Storage format | documented as internal and unstable | JSONL, undocumented schema | internal |
 
-## Recognising an agent
+### Recognising an agent
 
 **Measured**: every simple way to find an agent invents some.
 
@@ -28,7 +56,7 @@ December 2026.
 
 [ADR 0009](../adr/0009-discovery-by-program-name.md) has the rule that follows from this.
 
-## Sessions and activity
+### Sessions and activity
 
 This is the ground for v0.1.0.
 

@@ -43,25 +43,14 @@ curl --unix-socket "$MOSAIC_HOME/daemon.sock" http://mosaic/v1/status
 
 If you work with a coding agent, that agent is in the results. That is correct.
 
-## Tests
-
-| Kind | Where | Protects |
-| --- | --- | --- |
-| Table tests on invented process tables | `internal/agent` | Discovery, PID reuse, orphans, nested agents, CPU accounting. No operating system needed |
-| Tests against child processes that the test starts | `internal/platform` | That the numbers are real, on each system |
-| Tests on temporary databases | `internal/storage` | Retention, size limit, damage, newer schema, crash |
-| End to end with stand-in agents | `internal/cli` | Every command, the life and death of the daemon, exit codes, the JSON contract |
-| Tests of the documents | `docs`, and next to the code they describe | Links, and that every command, capability and default is documented |
-
-The end-to-end tests start their own test program again, as `mosaic` or as an agent. `MOSAIC_TEST_ROLE` tells it what
-it is. The rules for tests are in [CLAUDE.md](../../CLAUDE.md#8-testing-requirements).
+Where a new test belongs, and what makes one unreliable here, is in [Testing](../internals/10_testing.md).
 
 ## Recipes
 
 **Add an integration.** If a list of program names is enough, add one entry to `BuiltIn` in
 `internal/agent/integration.go` and a line to its test. Verify the name on a running agent, on both systems if you
-can, and link the provider's documentation in [Agent providers](../internals/providers.md). A branch on the
-provider's name does not belong anywhere else.
+can, and link the provider's documentation in [Agent integrations](../internals/03_agent-integrations.md). A branch on
+the provider's name does not belong anywhere else.
 
 **Add a command.** Give it a file in `internal/cli`, add it to `root` in `cli.go`, and list it in
 [Commands](../user/cli.md). A test fails until it is listed.
@@ -69,5 +58,5 @@ provider's name does not belong anywhere else.
 **Add a capability.** Add it to `capability_linux.go` and `capability_windows.go` in `internal/platform`, with a probe
 and a sentence that says what the operation does. Then list it in [Platforms](../user/platforms.md#capabilities).
 
-**Change the database.** Add a migration at the end of the list in `internal/storage/schema.go`. An old one is never
-edited.
+**Change the database.** Add a migration at the end of the list in `internal/storage/schema.go`.
+[Persistence](../internals/07_persistence.md#changing-the-schema) says what it must not do.

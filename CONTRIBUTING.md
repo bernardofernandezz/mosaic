@@ -10,8 +10,8 @@ A wrong number is a bug too. Report it with the output of `mosaic doctor`. Repor
 ## Before you change something
 
 1. Set up the project: [Development](docs/operations/development.md).
-2. Read [CLAUDE.md](CLAUDE.md). It has the rules of this repository, for people and for coding agents.
-3. Find your way around: [Architecture](docs/internals/architecture.md).
+2. Read [AGENTS.md](AGENTS.md). It has the rules of this repository, for people and for coding agents.
+3. Find your way around: [Architecture](docs/internals/01_architecture.md).
 
 ## Pull requests
 
