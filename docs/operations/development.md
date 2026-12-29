@@ -45,6 +45,22 @@ If you work with a coding agent, that agent is in the results. That is correct.
 
 Where a new test belongs, and what makes one unreliable here, is in [Testing](../internals/10_testing.md).
 
+## Website
+
+`site` is the landing page and these documents as a website. It is the only part that needs Node and
+[Bun](https://bun.sh). `make check` and CI do not cover it.
+
+```sh
+cd site
+bun install
+bun run dev      # http://localhost:3001
+bun run build    # plain files in site/apps/web/out, for any static host
+```
+
+The site has no text of its own under `/docs`. It reads the Markdown files in `docs`, and a link to a file outside of
+`docs` leads to GitHub. A link to a page that does not exist fails the build. The order of the menu is in
+`site/apps/web/src/lib/source.ts`.
+
 ## Recipes
 
 **Add an integration.** If a list of program names is enough, add one entry to `BuiltIn` in
