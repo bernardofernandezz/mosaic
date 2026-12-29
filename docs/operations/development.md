@@ -34,6 +34,7 @@ versions.
 | Lint | Format, conventions, package boundaries, workflows, and no known vulnerabilities |
 | Test (Linux), Test (Windows) | The tests pass natively on both systems, with the race detector |
 | Package | The files of a release can be built. They stay with the run for 7 days, as the artifact `dist` |
+| Website | The website builds, and no document links to a page that does not exist |
 | Check | All of the above passed. Branch protection needs only this one |
 
 A [release](release.md) runs the same jobs and publishes what Package built.
@@ -61,7 +62,7 @@ Where a new test belongs, and what makes one unreliable here, is in [Testing](..
 ## Website
 
 `site` is the landing page and these documents as a website. It is the only part that needs Node and
-[Bun](https://bun.sh). `make check` and CI do not cover it.
+[Bun](https://bun.sh). `make check` does not cover it, CI does.
 
 ```sh
 cd site
@@ -73,6 +74,10 @@ bun run build    # plain files in site/apps/web/out, for any static host
 The site has no text of its own under `/docs`. It reads the Markdown files in `docs`, and a link to a file outside of
 `docs` leads to GitHub. A link to a page that does not exist fails the build. The order of the menu is in
 `site/apps/web/src/lib/source.ts`.
+
+[pages.yml](../../.github/workflows/pages.yml) publishes it at <https://bernardofernandezz.github.io/mosaic/> when `site`
+or `docs` changes on `main`. GitHub Pages serves it below `/mosaic`, so the build gets `NEXT_PUBLIC_BASE_PATH=/mosaic`.
+A link in the site needs the `Link` of Next.js, which adds that path. A plain `a` element does not, and breaks there.
 
 ## Recipes
 

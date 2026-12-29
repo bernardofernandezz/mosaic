@@ -15,7 +15,7 @@ import type { SharedProps } from "fumadocs-ui/contexts/search";
 
 /** Searches in the browser, because the site has no server. */
 export function Search(props: SharedProps) {
-  const search = useStaticSearch({});
+  const search = useStaticSearch({ from: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/search` });
   return (
     <SearchDialog {...search} {...props}>
       <SearchDialogOverlay />
