@@ -68,20 +68,27 @@ func Start(ctx context.Context, paths config.Paths) (Started, error) {
 	if err != nil {
 		return Started{}, fmt.Errorf("start the daemon: %w", err)
 	}
+	if status, err = waitForAnswer(ctx, client, logPath, logged); err != nil {
+		return Started{}, err
+	}
+	return Started{Status: status, Hint: hint}, nil
+}
 
+// waitForAnswer returns when the new daemon answers, or when it says in its log why it gave up. The
+// log is read from an offset, because earlier daemons wrote to it too.
+func waitForAnswer(ctx context.Context, client *api.Client, logPath string, offset int64) (api.Status, error) {
 	ctx, cancel := context.WithTimeout(ctx, startTimeout)
 	defer cancel()
 	for {
 		if status, err := client.Status(ctx); err == nil {
-			return Started{Status: status, Hint: hint}, nil
+			return status, nil
 		}
-		// The daemon writes to its log before it gives up, so there is no need to wait for the timeout.
-		if reason := lastError(logPath, logged); reason != "" {
-			return Started{}, fmt.Errorf("the daemon could not start: %s", reason)
+		if reason := lastError(logPath, offset); reason != "" {
+			return api.Status{}, fmt.Errorf("the daemon could not start: %s", reason)
 		}
 		select {
 		case <-ctx.Done():
-			return Started{}, fmt.Errorf("the daemon did not answer within %v. Its log is %s", startTimeout, logPath)
+			return api.Status{}, fmt.Errorf("the daemon did not answer within %v. Its log is %s", startTimeout, logPath)
 		case <-time.After(50 * time.Millisecond):
 		}
 	}
@@ -95,19 +102,11 @@ func lastError(path string, offset int64) string {
 	}
 	for line := range bytes.Lines(content[offset:]) {
 		var entry struct{ Msg, Error string }
-		if json.Unmarshal(line, &entry) == nil && entry.Msg == failed {
+		if json.Unmarshal(line, &entry) == nil && entry.Msg == failedMessage {
 			return entry.Error
 		}
 	}
 	return ""
-}
-
-func sizeOf(path string) int64 {
-	info, err := os.Stat(path)
-	if err != nil {
-		return 0
-	}
-	return info.Size()
 }
 
 // Stop asks the daemon to stop and returns when it has. It returns ipc.ErrNotRunning if there is

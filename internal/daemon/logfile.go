@@ -26,7 +26,12 @@ func OpenLog(path string) (*LogFile, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open the log: %w", err)
 	}
-	return &LogFile{path: path, file: file, size: sizeOf(path)}, nil
+	info, err := file.Stat()
+	if err != nil {
+		file.Close()
+		return nil, fmt.Errorf("open the log: %w", err)
+	}
+	return &LogFile{path: path, file: file, size: info.Size()}, nil
 }
 
 // Write appends one entry. A full file is copied to the older one and emptied.
