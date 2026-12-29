@@ -64,7 +64,8 @@ func (r *Reader) Processes(inspect func(name string) bool) ([]Process, error) {
 	entry := windows.ProcessEntry32{Size: uint32(unsafe.Sizeof(windows.ProcessEntry32{}))}
 	for err = windows.Process32First(snapshot, &entry); err == nil; err = windows.Process32Next(snapshot, &entry) {
 		p, facts, err := r.read(&entry, inspect)
-		if errors.Is(err, windows.ERROR_ACCESS_DENIED) || errors.Is(err, windows.ERROR_INVALID_PARAMETER) {
+		if errors.Is(err, windows.ERROR_ACCESS_DENIED) || errors.Is(err, windows.ERROR_INVALID_PARAMETER) ||
+			errors.Is(err, ErrGone) {
 			continue // it belongs to somebody else, or it has just ended
 		} else if err != nil {
 			// Leaving it out would look like an exit, so an incomplete table is an error.
@@ -91,6 +92,9 @@ func (r *Reader) read(entry *windows.ProcessEntry32, inspect func(string) bool) 
 	times, err := timesOf(handle)
 	if err != nil {
 		return Process{}, knownProcess{}, err
+	}
+	if hasEnded(handle) {
+		return Process{}, knownProcess{}, ErrGone
 	}
 	p := Process{
 		Identity:  Identity{PID: int(entry.ProcessID), Start: times.start},
@@ -143,7 +147,7 @@ func openIdentity(id Identity) (windows.Handle, error) {
 }
 
 // hasEnded reports whether a process is over. As long as anybody holds a handle to it, Windows
-// still opens it and still answers questions about its memory.
+// still opens it, can still list it, and still answers questions about its memory.
 func hasEnded(handle windows.Handle) bool {
 	const stillActive = 259
 	var code uint32

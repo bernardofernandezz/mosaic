@@ -31,7 +31,8 @@ unmeasured. It is left out.
 - **Two totals of one agent can cover different processes.** On Linux a process can forbid reading its PSS. Its
   resident size stays public and is added, and the process counts as unmeasured.
 - **Windows keeps processes that ended.** Such a process can still be opened while anybody holds a handle to it, and it
-  still reports 40 KiB of memory (**measured**). Only its exit code tells that it is over.
+  still reports 40 KiB of memory (**measured**). It can still be in the process list too. Only its exit code
+  tells that it is over.
 - **The private working set is recent.** `PrivateWorkingSetSize` (`PROCESS_MEMORY_COUNTERS_EX2`) needs 22H2 with the
   update of September 2023. Older systems reject the whole structure, not only the field.
 

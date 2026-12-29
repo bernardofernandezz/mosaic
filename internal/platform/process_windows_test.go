@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"testing"
 	"time"
+
+	"golang.org/x/sys/windows"
 )
 
 // Desktop apps and command line tools can have the same name. The file header tells them apart.
@@ -47,6 +49,11 @@ func TestEndedProcessWithAnOpenHandle(t *testing.T) {
 			}
 			t.Fatalf("five seconds after its end the process still uses %s bytes, error %v", resident, err)
 		}
+	}
+	// Whether the system still lists it depends on the version and on the moment, so ask directly.
+	entry := windows.ProcessEntry32{ProcessID: uint32(child.PID)}
+	if _, _, err := r.read(&entry, func(string) bool { return false }); !errors.Is(err, ErrGone) {
+		t.Errorf("a listed process that ended: error %v, want ErrGone", err)
 	}
 	processes, err := r.Processes(func(string) bool { return false })
 	if err != nil {
