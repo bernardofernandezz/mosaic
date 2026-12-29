@@ -60,7 +60,7 @@ func NewIntegration(name string, programs, dataDirs []string) Integration {
 		Level:    LevelObservable,
 		Features: Features{Discovery: true, Usage: true, Storage: len(dataDirs) > 0},
 		Programs: programs,
-		DataDirs: dataDirs,
+		DataDirs: append([]string{}, dataDirs...), // never nil, which would be null in JSON
 	}
 }
 
