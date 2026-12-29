@@ -30,7 +30,7 @@ The first version. It observes agents and changes nothing.
 
 - Codex and OpenCode were tested with stand-in programs of the same name, not with the real ones. On Windows
   that is also true for Claude Code.
-- Linux was tested under WSL2 only.
+- Linux outside WSL2 was tested by CI on Ubuntu only, with stand-in agents.
 - On Windows the CPU time of an agent is a lower bound. Children that end between two scans are missed, which
   can be most of it.
 - The complete list is in

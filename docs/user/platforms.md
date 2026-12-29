@@ -48,7 +48,8 @@ system supports it, whether this version uses it, and what the operation really 
 ## Known limitations
 
 **Not tested.** Codex and OpenCode were tested with stand-in programs of the same name, not with the real ones. On
-Windows that is also true for Claude Code. Linux was tested under WSL2 only.
+Windows that is also true for Claude Code. Linux outside WSL2 was tested by CI on Ubuntu only,
+with stand-in agents.
 
 **Not seen.**
 

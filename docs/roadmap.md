@@ -40,7 +40,7 @@ Reliable observation and diagnostics on Linux and Windows. Nothing is ever modif
 - [x] Command line with JSON output, live monitor, diagnostics
 - [x] Stress Lab: baseline, and the cost of the daemon itself
 - [x] Validation on WSL2 and on Windows
-- [ ] Validation on Linux outside WSL2. The first run of CI does it, and a release waits for the same tests
+- [x] Validation on Linux outside WSL2, by CI on Ubuntu. A release waits for the same tests
 
 ## v0.1.0: know the session
 
