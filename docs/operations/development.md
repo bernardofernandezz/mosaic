@@ -45,7 +45,8 @@ What else looks at the repository:
   by itself, comment `@coderabbitai review`. It advises, and `Check` decides. `main` takes only pull requests without
   open review threads.
 - **CodeQL** and **secret scanning** are set up in the repository settings, not in a file.
-- **Dependabot** updates Go modules, actions and the packages of the website once a week. The tools pinned in the Makefile are updated by hand.
+- **Dependabot** updates Go modules, actions and the packages of the website once a week. The tools pinned in the
+  Makefile are updated by hand.
 
 ## Try a build
 
