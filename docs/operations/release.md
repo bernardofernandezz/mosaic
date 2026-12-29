@@ -8,6 +8,8 @@ break the API, the JSON or the configuration, and the changelog says so. From v1
 
 1. Check that the last CI run on `main` passed on Linux and Windows.
 2. In [CHANGELOG.md](../../CHANGELOG.md), move the entries under `Unreleased` to the new version and write the date.
+   If the release takes a number that the [roadmap](../roadmap.md) had planned for something else, move the planned
+   versions up by one, there and wherever else they are named.
    Commit it: `docs: prepare v0.0.2`.
 3. Tag the commit and push the tag:
 
