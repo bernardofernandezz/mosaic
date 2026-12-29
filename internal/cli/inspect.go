@@ -117,14 +117,21 @@ func printUsage(out io.Writer, u agent.Usage) error {
 // processTable shows who started whom.
 func processTable(members []agent.Member, now time.Time) *table {
 	measure := "resident"
+	byPID := map[int]agent.Member{}
 	for _, m := range members {
+		byPID[m.PID] = m
 		if !m.Zombie {
 			measure, _ = m.Memory.Primary()
 		}
 	}
 	t := &table{header: []string{">PID", "NAME", ">" + measureTitle(measure), ">CPU TIME", ">AGE"}}
 	id := func(m agent.Member) int { return m.PID }
-	parent := func(m agent.Member) int { return m.Parent }
+	parent := func(m agent.Member) int {
+		if p, ok := byPID[m.Parent]; ok && p.Start <= m.Start {
+			return p.PID
+		}
+		return 0 // not an agent process, or the PID belongs to a later process now
+	}
 	tree(members, id, parent, func(m agent.Member, depth int) {
 		name := sanitize(m.Name)
 		if m.Zombie {
