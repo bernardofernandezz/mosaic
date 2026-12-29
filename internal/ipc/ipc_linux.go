@@ -35,21 +35,11 @@ func PrepareDir(dir string) error {
 	return nil
 }
 
-// Lock takes one of the locks until release is called or the process ends in any way. It does not
-// wait, and returns ErrLocked if another process has it.
-func Lock(dir, name string) (release func(), err error) {
-	file, err := os.OpenFile(filepath.Join(dir, name), os.O_RDWR|os.O_CREATE, 0o600)
-	if err != nil {
-		return nil, fmt.Errorf("lock the state directory: %w", err)
-	}
-	if err := unix.Flock(int(file.Fd()), unix.LOCK_EX|unix.LOCK_NB); err != nil {
-		file.Close()
-		if errors.Is(err, unix.EWOULDBLOCK) {
-			return nil, ErrLocked
-		}
-		return nil, fmt.Errorf("lock the state directory: %w", err)
-	}
-	return func() { file.Close() }, nil
+// errHeld is what lockFile returns if another process has the lock.
+const errHeld = unix.EWOULDBLOCK
+
+func lockFile(file *os.File) error {
+	return unix.Flock(int(file.Fd()), unix.LOCK_EX|unix.LOCK_NB)
 }
 
 func address(dir string) (string, error) {
