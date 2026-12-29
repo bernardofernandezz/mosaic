@@ -3,6 +3,7 @@
 # Pinned here and used by CI, so that both see the same findings.
 GOLANGCI_LINT = github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
 GOVULNCHECK = golang.org/x/vuln/cmd/govulncheck@v1.11.0
+ACTIONLINT = github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
 
 # Tasks that look at the code for one system. A tool is built for this machine and then told to
 # look at the code for the other one.
@@ -10,7 +11,7 @@ LINT = lint-linux lint-windows
 VULNERABILITIES = vulnerabilities-linux vulnerabilities-windows
 BUILDS = build-linux build-windows
 
-.PHONY: help build fmt check lint test vulnerabilities test-windows release tidy $(LINT) $(VULNERABILITIES) $(BUILDS)
+.PHONY: help build fmt check lint test vulnerabilities test-windows release tidy workflows $(LINT) $(VULNERABILITIES) $(BUILDS)
 
 help: ## List the tasks
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "make %-16s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -21,9 +22,9 @@ build: ## Build ./mosaic
 fmt: ## Format the code and sort the imports
 	go run $(GOLANGCI_LINT) fmt
 
-check: lint test vulnerabilities $(BUILDS) ## Run everything that CI runs. With -j, side by side
+check: lint test vulnerabilities $(BUILDS) ## Run what CI checks. With -j, side by side
 
-lint: tidy $(LINT) ## Check format, conventions and package boundaries, for both systems
+lint: tidy workflows $(LINT) ## Check format, conventions, package boundaries and workflows
 
 test: ## Run the tests with the race detector
 	go test -race ./...
@@ -38,6 +39,10 @@ release: ## Build the files of a release from a tag
 
 tidy:
 	go mod tidy -diff
+
+# Without shellcheck and pyflakes, which it uses only where they happen to be installed.
+workflows:
+	go run $(ACTIONLINT) -shellcheck= -pyflakes=
 
 $(LINT): lint-%:
 	go run -exec "env GOOS=$*" $(GOLANGCI_LINT) run --allow-parallel-runners

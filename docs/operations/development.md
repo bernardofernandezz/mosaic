@@ -14,16 +14,29 @@ go test ./...
 
 | Task | Command |
 | --- | --- |
-| Everything that CI runs | `make check`, or `make -j check` to run it side by side |
+| What CI checks | `make check`, or `make -j check` to run it side by side |
 | Tests with the race detector | `make test` |
 | One test | `go test -run TestOrphans ./internal/agent` |
 | Format and sort imports | `make fmt` |
-| Conventions and package boundaries, for both systems | `make lint` |
+| Conventions and package boundaries for both systems, and the workflows | `make lint` |
 | Known vulnerabilities | `make vulnerabilities` |
 | Windows tests from WSL2, run natively on the host | `make test-windows` |
 
 The first `make lint` compiles the linter, which takes a few minutes. CI uses the same tasks with the same pinned
 versions.
+
+## CI
+
+[ci.yml](../../.github/workflows/ci.yml) runs for every pull request and every commit on `main`:
+
+| Job | What it proves |
+| --- | --- |
+| Lint | Format, conventions, package boundaries, workflows, and no known vulnerabilities |
+| Test (Linux), Test (Windows) | The tests pass natively on both systems, with the race detector |
+| Package | The files of a release can be built. They stay with the run for 7 days, as the artifact `dist` |
+| Check | All of the above passed. Branch protection needs only this one |
+
+A [release](release.md) runs the same jobs and publishes what Package built.
 
 ## Try a build
 
