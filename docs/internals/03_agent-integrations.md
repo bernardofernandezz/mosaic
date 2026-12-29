@@ -20,11 +20,9 @@ agent is `observable`: found, measured, never modified.
 A feature that is declared and does not work is a bug. One that is missing is a limit, and the declaration is how
 the rest of MOSAIC learns about it.
 
-**Only the command line knows where moved provider data is.** Providers let users move their data with variables such
-as `CLAUDE_CONFIG_DIR`, and a daemon that systemd started [does not see them](01_architecture.md#the-daemon-process).
-`storage status` therefore measures in the process of the command. In the daemon, and in the integrations that
-`GET /v1/capabilities` returns, the directory can be the default although the data is somewhere else. Nothing in the
-daemon may rely on it before that is solved.
+**The daemon knows moved provider data as it was when it started.** Providers let users move their data with variables
+such as `CLAUDE_CONFIG_DIR`. `daemon start` [passes them on](01_architecture.md#the-daemon-process), but a daemon that
+runs does not see a later change. `storage status` therefore measures in the process of the command.
 
 ## What the providers offer
 

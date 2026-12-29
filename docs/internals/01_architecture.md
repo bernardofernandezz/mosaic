@@ -80,9 +80,10 @@ Three rules hold for every scan:
   and die with it. Without systemd it starts a new session. On Windows it starts a detached process outside the
   caller's job where the job allows that, and says so where it does not.
 - **Environment.** A systemd service does not inherit the variables of the shell. `environment` in
-  [start_linux.go](../../internal/daemon/start_linux.go) passes on `MOSAIC_*`, `XDG_STATE_HOME` and
-  `XDG_CONFIG_HOME`, and nothing else. A new variable that the daemon has to know belongs there. Started in the
-  foreground the daemon sees all of them, so a missing one is easy to overlook.
+  [start_linux.go](../../internal/daemon/start_linux.go) passes on `MOSAIC_*`, `XDG_STATE_HOME`, `XDG_CONFIG_HOME` and
+  the variables that [move provider data](03_agent-integrations.md#rules-for-every-integration), and nothing else. A
+  provider variable comes along when `BuiltIn` asks for it. Any other new variable that the daemon has to know belongs
+  there. Started in the foreground the daemon sees all of them, so a missing one is easy to overlook.
 - **One instance.** A file lock in the state directory, held by the system for as long as the process lives. A crash
   releases it. A second lock lets one `daemon start` run at a time, so when several shells start it at the same
   moment, one starts it and the others find it running.
