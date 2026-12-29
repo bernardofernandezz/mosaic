@@ -6,7 +6,7 @@ JSON output and the configuration. Such a change is always listed here.
 
 ## [Unreleased]
 
-## [0.0.1] - 2026-12-28
+## [0.0.1] - 2026-12-29
 
 The first version. It observes agents and changes nothing.
 

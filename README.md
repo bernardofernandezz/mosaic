@@ -14,9 +14,9 @@
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-MOSAIC finds the coding agents on your machine, groups every process they started, and records what each one costs in
-memory, CPU and disk. A task manager shows forty processes. MOSAIC shows which agent they belong to, and which of them
-were left behind by an agent that exited an hour ago.
+MOSAIC finds the coding agents on your machine, groups every process they started, and records how much memory and CPU
+each one uses. A task manager shows forty processes. MOSAIC shows which agent they belong to, and which of them were
+left behind by an agent that exited an hour ago.
 
 It works with Claude Code, OpenAI Codex and OpenCode, and with any other agent that you name in the configuration. It
 is one small program for Linux and Windows.
@@ -39,7 +39,8 @@ that order, and the [roadmap](docs/roadmap.md) says what has to be proven before
 - **Leftovers.** Processes that outlive their agent stay in the list until they are gone.
 - **Honest numbers.** Every value names how it was measured. What was not measured is a dash, never a zero.
 - **History.** A background daemon records every agent, with limits for age and size.
-- **Scripts.** Every result is also available as `--json`, with stable keys and exit codes.
+- **Disk space.** See how much the transcripts and caches of each kind of agent take.
+- **Scripts.** Every result is also available as `--json`, with documented keys and exit codes.
 - **Privacy.** No account, no telemetry, no network connection. Command lines, environment variables and prompts are
   never stored.
 

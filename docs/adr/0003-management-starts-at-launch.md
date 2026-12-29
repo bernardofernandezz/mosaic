@@ -1,6 +1,6 @@
 # 0003. Limits only for agents that MOSAIC started
 
-Accepted, 2026-12-28. Implemented in v0.2.0.
+Accepted, 2026-12-28. Takes effect with v0.2.0.
 
 ## Context
 
