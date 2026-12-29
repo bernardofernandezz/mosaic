@@ -42,10 +42,10 @@ has the commands. Both daemons look at the same machine and find the same agents
 - **Never delete `daemon.lock` to make a start work.** The lock belongs to the file, not to its name. On Linux a second
   daemon then starts with a new file, takes over the socket and opens the same database, and the first one goes on where
   nobody can reach it.
-- **The daemon does not stop.** `daemon stop` gives up after 15 seconds and names the PID. If the daemon does not even
-  answer, the command waits without a limit. The PID is then in the last `answering clients` entry of `daemon.log`, and
-  on Linux `systemctl --user stop <unit>` ends exactly the right process. Never end it by name: a second instance, or
-  the agent you work with, can match too.
+- **The daemon does not stop.** `daemon stop` gives up after 15 seconds and names the PID. Every command gives up
+  after 10 seconds if the daemon does not answer at all, for example because it is frozen. The PID is then in the last
+  `answering clients` entry of `daemon.log`, and on Linux `systemctl --user stop <unit>` ends exactly the right
+  process. Never end it by name: a second instance, or the agent you work with, can match too.
 - **The version changed.** The old daemon keeps running after an upgrade. `doctor` says so. Stop it and start it again.
 - **The database was damaged.** It is next to the new one as `mosaic.db.damaged-<time>`. MOSAIC never deletes it, so
   delete it yourself when you do not need it.

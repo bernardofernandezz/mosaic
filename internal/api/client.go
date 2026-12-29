@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"path/filepath"
 	"strconv"
 	"time"
 
@@ -19,11 +20,16 @@ import (
 
 // Client talks to the daemon of one state directory. Every method returns ipc.ErrNotRunning if there
 // is none.
-type Client struct{ http http.Client }
+type Client struct {
+	stateDir string
+	http     http.Client
+	// timeout limits each request. A daemon that hangs must not hang the command.
+	timeout time.Duration
+}
 
 // NewClient prepares a client. It does not connect yet.
 func NewClient(stateDir string) *Client {
-	return &Client{http.Client{Transport: &http.Transport{
+	return &Client{stateDir: stateDir, timeout: 10 * time.Second, http: http.Client{Transport: &http.Transport{
 		DisableKeepAlives: true, // one question per command
 		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
 			return ipc.Dial(ctx, stateDir)
@@ -76,6 +82,8 @@ func (c *Client) Shutdown(ctx context.Context) error {
 // request sends one request and decodes the answer. Answers above 399 become an *Error.
 func request[T any](ctx context.Context, c *Client, method, path string, query url.Values) (T, error) {
 	var answer T
+	ctx, cancel := context.WithTimeout(ctx, c.timeout)
+	defer cancel()
 	address := url.URL{Scheme: "http", Host: "mosaic", RawPath: path, RawQuery: query.Encode()}
 	address.Path, _ = url.PathUnescape(path)
 	req, err := http.NewRequestWithContext(ctx, method, address.String(), nil)
@@ -85,6 +93,8 @@ func request[T any](ctx context.Context, c *Client, method, path string, query u
 	response, err := c.http.Do(req)
 	if errors.Is(err, ipc.ErrNotRunning) {
 		return answer, ipc.ErrNotRunning
+	} else if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		return answer, fmt.Errorf("the daemon did not answer within %v. Its log is %s", c.timeout, filepath.Join(c.stateDir, "daemon.log"))
 	} else if err != nil {
 		if outer, ok := errors.AsType[*url.Error](err); ok {
 			err = outer.Err // without the address, which means nothing to a user

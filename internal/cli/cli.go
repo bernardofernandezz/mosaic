@@ -13,7 +13,6 @@ import (
 	"os/signal"
 	"strings"
 	"syscall"
-	"time"
 
 	"github.com/spf13/cobra"
 
@@ -143,16 +142,13 @@ func loadSettings() (config.Paths, config.Config, error) {
 	return paths, settings, err
 }
 
-// fromDaemon asks the daemon of this user one question. A daemon that hangs must not hang the
-// command.
+// fromDaemon asks the daemon of this user one question.
 func fromDaemon[T any](ctx context.Context, question func(*api.Client, context.Context) (T, error)) (T, error) {
 	paths, err := config.Locate()
 	if err != nil {
 		var nothing T
 		return nothing, err
 	}
-	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
 	return question(api.NewClient(paths.State), ctx)
 }
 
