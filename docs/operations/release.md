@@ -15,9 +15,10 @@ v1.0.0 a MINOR may break the API, the JSON or the configuration, and the changel
    git push origin v0.0.2
    ```
 
-The release workflow runs the tests, builds both systems, checks that the program knows its version and that the
-changelog describes it, and publishes the programs with checksums and the licences of the libraries inside them. In a
-public repository it also signs where they come from.
+The release workflow runs all of [CI](development.md#ci) on the tag, with the tests on both systems. Only then does it
+check that the changelog describes the version, and publish the files that CI built: the programs, their checksums and
+the licences of the libraries inside them. In a public repository it also signs where they come from. The job that may
+write to the repository runs no code from it.
 
 `make release` writes the same files to `dist/`, so you can look at them before you push the tag. Builds are
 reproducible: the same commit and Go version give the same bytes.

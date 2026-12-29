@@ -1,46 +1,110 @@
-name: ci
+name: CI
 
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
+  workflow_call: # release.yml publishes only what passed here
 
 permissions:
   contents: read
 
+# A new push replaces the run of a pull request. Every commit on main keeps its own result.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
-  test:
-    strategy:
-      fail-fast: false # a failure on one system says nothing about the other one
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-      - run: go test -race ./...
-      - run: go build -trimpath ./cmd/mosaic
-        env:
-          CGO_ENABLED: "0"
-
   lint:
+    name: Lint
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - run: make lint
-      - run: make vulnerabilities
+          # The Makefile pins the tools. With go.sum alone, this job shares its cache with the tests,
+          # which finish first and save it without the compiled tools.
+          cache-dependency-path: |
+            go.sum
+            Makefile
+      - name: Check format, conventions and workflows
+        run: make lint
+      - name: Look for known vulnerabilities
+        run: make vulnerabilities
+
+  test:
+    name: Test (${{ matrix.system }})
+    strategy:
+      fail-fast: false # a failure on one system says nothing about the other one
+      matrix:
+        include:
+          - { system: Linux, os: ubuntu-latest }
+          - { system: Windows, os: windows-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Test with the race detector
+        run: go test -race ./...
+
+  # Builds the files of a release on every change, so that a tag is not the first time this runs.
+  package:
+    name: Package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the version comes from the tag
+          persist-credentials: false
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false # a release does not use what another run left behind
+      - name: Tag a trial version
+        if: github.ref_type != 'tag'
+        run: git tag v0.0.0-trial # only in this checkout
+      - name: Build the release files
+        run: make release
+      - name: Check that the program knows its version
+        run: |
+          tag=$(git describe --exact-match --tags)
+          test "$("./dist/mosaic-$tag-linux-amd64" --version)" = "$tag"
+      - name: Upload the release files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  # The one check that branch protection has to require. Add every new job to `needs`.
+  # always(), because a skipped job counts as passed there.
+  check:
+    name: Check
+    if: ${{ always() }}
+    needs: [lint, test, package]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to pass
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$RESULTS"
+          jq -e 'all(.[]; .result == "success")' <<< "$RESULTS" > /dev/null
