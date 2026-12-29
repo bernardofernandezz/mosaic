@@ -48,9 +48,10 @@ system supports it, whether this version uses it, and what the operation really 
 
 ## Known limitations
 
-**Not tested.** Codex and OpenCode were tested with stand-in programs of the same name, not with the real ones. On
-Windows that is also true for Claude Code. Linux outside WSL2 was tested by CI on Ubuntu only,
-with stand-in agents. ARM64 was tested by CI only, on Ubuntu and Windows 11, with stand-in agents.
+**Not tested.** The real Codex, OpenCode and Claude Code were tested
+[on WSL2 and on Windows](../internals/03_agent-integrations.md#tests-with-the-real-programs). Codex and OpenCode, and
+Claude Code on Windows, ran only without an account. What they start in a signed-in session was not seen.
+Linux outside WSL2 and ARM64 were tested by CI only, on Ubuntu and Windows 11, with stand-in agents.
 
 **Not seen.**
 
@@ -64,6 +65,10 @@ with stand-in agents. ARM64 was tested by CI only, on Ubuntu and Windows 11, wit
 - MOSAIC does not know whether an agent works or waits. That needs v0.0.2.
 - An agent that starts another one of the same kind directly, without a shell in between, looks like a launcher.
   Both count as one.
+- OpenCode 2 keeps one background server for all its windows. The server counts for the window that started it, with
+  everything that the other windows run in it. When that window closes, the server goes on as an agent of its own.
+- On Linux the OpenCode desktop app is also called `opencode` and is reported as an agent. On Windows, desktop apps are
+  ignored.
 
 **Windows.**
 
