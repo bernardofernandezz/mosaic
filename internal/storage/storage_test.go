@@ -169,14 +169,14 @@ func TestDamagedDatabaseIsKept(t *testing.T) {
 
 	// Damage inside of a real database.
 	path = filepath.Join(t.TempDir(), "mosaic.db")
-	real, err := Open(t.Context(), path)
+	good, err := Open(t.Context(), path)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for i := range 200 {
-		write(t, real, Batch{Agents: []agent.Agent{run(fmt.Sprintf("%04d", i), start)}})
+		write(t, good, Batch{Agents: []agent.Agent{run(fmt.Sprintf("%04d", i), start)}})
 	}
-	real.Close()
+	good.Close()
 	content, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
