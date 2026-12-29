@@ -29,6 +29,7 @@ const mosaicPID = 999
 var builtIn = BuiltIn(func(string) string { return "" })
 
 func newMachine(t *testing.T) *machine {
+	t.Helper()
 	m := &machine{
 		T: t, now: time.Unix(1_800_000_000, 0), ticks: 1000, boot: "boot-1",
 		processes: map[int]*platform.Process{}, broken: map[int]error{}, charged: map[string]uint64{},

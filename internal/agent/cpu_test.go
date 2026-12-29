@@ -22,6 +22,7 @@ func (m *machine) percent() float64 {
 func TestCPU(t *testing.T) {
 	const second = time.Second
 	setup := func(t *testing.T) (*machine, *platform.Process, *platform.Process) {
+		t.Helper()
 		m := newMachine(t)
 		a := m.start(100, 1, "claude")
 		child := m.start(101, 100, "make")

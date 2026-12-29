@@ -27,7 +27,10 @@ func openAt(t *testing.T, path string) *Store {
 	return s
 }
 
-func newStore(t *testing.T) *Store { return openAt(t, filepath.Join(t.TempDir(), "mosaic.db")) }
+func newStore(t *testing.T) *Store {
+	t.Helper()
+	return openAt(t, filepath.Join(t.TempDir(), "mosaic.db"))
+}
 
 func run(id string, started time.Time) agent.Agent {
 	return agent.Agent{

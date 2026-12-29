@@ -3,15 +3,25 @@ version: "2"
 linters:
   # The standard set (errcheck, govet, ineffassign, staticcheck, unused), and:
   enable:
+    # mistakes
     - bodyclose
-    - depguard
     - errorlint
     - gosec
-    - misspell
-    - nolintlint
     - rowserrcheck
     - sqlclosecheck
+    # conventions
+    - depguard
+    - errname
+    - gocognit
+    - misspell
+    - modernize
+    - nolintlint
+    - revive
+    - thelper
     - unconvert
+    - unparam
+    - usestdlibvars
+    - usetesting
   exclusions:
     # Closing a file that was only read, and printing to a terminal, have no useful error. Where a
     # failed Close loses data, the code joins the error.
@@ -19,7 +29,11 @@ linters:
     rules:
       - path: (_test\.go|^benchmarks/)
         linters: [gosec]
+      - path: _test\.go
+        text: "^empty-block" # stand-ins that have to use CPU
+        linters: [revive]
   settings:
+    gocognit: {min-complexity: 25}
     errcheck:
       exclude-functions: [golang.org/x/sys/windows.CloseHandle]
     gosec:
@@ -41,9 +55,14 @@ linters:
           list-mode: strict
           files: ["**/internal/agent/*.go"]
           allow: [$gostd, github.com/bernardofernandezz/mosaic/internal/platform]
+        # A rule of its own, because $gostd allows these packages by name and would win.
+        agent-without-io:
+          list-mode: lax
+          files: ["**/internal/agent/*.go"]
           deny:
+            - {pkg: os, desc: the agent package performs no I/O}
             - {pkg: net, desc: the agent package performs no I/O}
-            - {pkg: os/exec, desc: the agent package performs no I/O}
+            - {pkg: syscall, desc: the agent package performs no I/O}
             - {pkg: database/sql, desc: the agent package performs no I/O}
         storage:
           list-mode: strict
@@ -91,4 +110,6 @@ issues:
   max-same-issues: 0
 
 formatters:
-  enable: [gofmt]
+  enable: [gofmt, goimports]
+  settings:
+    goimports: {local-prefixes: [github.com/bernardofernandezz/mosaic]}
