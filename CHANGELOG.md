@@ -25,7 +25,6 @@ The first version. It observes agents and changes nothing.
 - `--json` for every command, and exit codes for scripts.
 - History in SQLite with limits for age and size. A damaged database is kept and replaced.
 - A stress lab with synthetic agents that measures what observing costs.
-- Research report, architecture, decision records and project documentation.
 
 ### Known limitations
 
@@ -35,7 +34,7 @@ The first version. It observes agents and changes nothing.
 - On Windows the CPU time of an agent is a lower bound. Children that end between two scans are missed, which
   can be most of it.
 - The complete list is in
-  [ARCHITECTURE.md](https://github.com/bernardofernandezz/mosaic/blob/v0.0.1/ARCHITECTURE.md#13-known-limitations).
+  [Platforms](https://github.com/bernardofernandezz/mosaic/blob/v0.0.1/docs/user/platforms.md#known-limitations).
 
 [Unreleased]: https://github.com/bernardofernandezz/mosaic/compare/v0.0.1...HEAD
 [0.0.1]: https://github.com/bernardofernandezz/mosaic/releases/tag/v0.0.1

@@ -12,7 +12,7 @@ type metric struct {
 	value      float64
 }
 
-// report prints a table for BENCHMARKS.md.
+// report prints a table for the README.md of the benchmarks.
 func report(out io.Writer, mode string, runs [][]metric) error {
 	fmt.Fprintf(out, "\n| Mode `%s` | Median | Lowest | Highest |\n| --- | ---: | ---: | ---: |\n", mode)
 	for i, m := range runs[0] {

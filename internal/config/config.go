@@ -31,7 +31,7 @@ type Config struct {
 	Integrations []agent.Integration
 }
 
-// file is the shape of config.toml. DESIGN.md documents it.
+// file is the shape of config.toml. docs/user/configuration.md documents it.
 type file struct {
 	LogLevel slog.Level `toml:"log_level"`
 	Sampling struct {

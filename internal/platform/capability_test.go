@@ -6,15 +6,15 @@ import (
 	"testing"
 )
 
-// ARCHITECTURE.md explains what each capability means on each system.
 func TestEveryCapabilityIsDocumented(t *testing.T) {
-	document, err := os.ReadFile("../../ARCHITECTURE.md")
+	const path = "../../docs/user/platforms.md"
+	document, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, c := range Capabilities() {
 		if !strings.Contains(string(document), "\n| `"+c.Name+"` |") {
-			t.Errorf("ARCHITECTURE.md does not list %q", c.Name)
+			t.Errorf("%s does not list %q", path, c.Name)
 		}
 	}
 }

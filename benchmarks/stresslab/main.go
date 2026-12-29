@@ -1,5 +1,5 @@
 // Command stresslab runs synthetic agents with a fixed schedule, with and without MOSAIC, and
-// prints what they and the daemon used. BENCHMARKS.md explains the modes and the rules for
+// prints what they and the daemon used. The README.md above it explains the modes and the rules for
 // publishing a number.
 package main
 

@@ -1,5 +1,5 @@
-// Package cli implements the command line. DESIGN.md is its contract: streams, exit codes, JSON keys
-// and wording.
+// Package cli implements the command line. docs/user/cli.md has its promises to scripts, and
+// docs/internals/cli-style.md has the rules for its text.
 package cli
 
 import (
@@ -22,7 +22,7 @@ import (
 	"github.com/bernardofernandezz/mosaic/internal/ipc"
 )
 
-// The exit codes that DESIGN.md promises.
+// The exit codes are promises to scripts.
 const (
 	exitOK         = 0
 	exitFailed     = 1

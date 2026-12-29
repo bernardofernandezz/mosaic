@@ -2,13 +2,13 @@
 
 MOSAIC v0.0.1 observes. It does not reduce the consumption of any agent, and no text in this repository may
 claim that it does. What can be measured today is the baseline that later versions have to beat, and the cost
-of observing it.
+of observing it. The [results](#results) are at the end.
 
 ## MOSAIC Stress Lab
 
-The suite lives in [benchmarks/stresslab](benchmarks/stresslab). It starts synthetic agents: real processes
-that allocate memory, start children, use CPU in bursts and wait, following a fixed schedule. Real agents are
-not used, because their consumption depends on a model's answers and cannot be repeated.
+[stresslab](stresslab) starts synthetic agents: real processes that allocate memory, start children, use CPU in
+bursts and wait, following a fixed schedule. Real agents are not used, because their consumption depends on a
+model's answers and cannot be repeated.
 
 ```sh
 go run ./benchmarks/stresslab                                 # both modes, 8 agents, 3 runs of 60 s each
@@ -21,10 +21,10 @@ turns, so that whatever else happens on the machine affects them equally.
 
 | Mode | What runs | Status |
 | --- | --- | --- |
-| `baseline` | Agents without any control (mode A of the brief) | v0.0.1 |
+| `baseline` | Agents without any control | v0.0.1 |
 | `observed` | The same agents with the MOSAIC daemon watching them | v0.0.1 |
-| `limited` | System limits without decisions (mode B) | v0.2.0 |
-| `managed` | MOSAIC limits and lifecycle (mode C) | v0.2.0 |
+| `limited` | System limits without decisions | v0.2.0 |
+| `managed` | MOSAIC limits and lifecycle | v0.2.0 |
 
 Asking for a mode that does not exist is an error. It never falls back to another one.
 

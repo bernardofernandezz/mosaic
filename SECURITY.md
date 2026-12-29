@@ -79,10 +79,3 @@ Nothing leaves the machine. MOSAIC has no telemetry, no update check and no netw
 
 `mosaic events` shows what MOSAIC noticed and what it did: agents that started and exited, daemon starts and
 stops, data removed by retention, and database recovery. Retention also applies to the log itself.
-
-## Rules for contributors
-
-- A new operation that changes a process needs an entry in the tables above, an opt-in, an event in the audit
-  log, and a test that proves it cannot reach a process outside its target.
-- Never identify a process by PID alone, or select a process to change by name.
-- Input from providers, configuration and process names is untrusted.

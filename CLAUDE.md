@@ -11,11 +11,14 @@ current conversation. Everything else is a default: deviate when you have a reas
 MOSAIC is a local runtime that manages what autonomous coding agents consume. It knows processes and it knows
 agents, and its value is the link between the two. It is not a memory cleaner, a process monitor or a dashboard.
 
-The current version observes and changes nothing. Scope, data classes and vocabulary are in
-[PROJECT.md](PROJECT.md). Use those words in code, output and documents: *agent, integration, run, session,
-leftover, measure, capability*.
+The current version observes and changes nothing. The [roadmap](docs/roadmap.md#scope) has the scope. Code, output and
+documents use the words of the [glossary](docs/internals/glossary.md): *agent, integration, run, session, leftover,
+measure, capability*.
 
 ## 2. Architectural principles
+
+Correct before fast, explicit before clever, reported before assumed, small before general. When two of them conflict,
+the earlier one wins.
 
 1. **Honest numbers.** Every value names its measure. A value that was not measured is `null`, never zero.
    Different measures are never added together.
@@ -33,34 +36,41 @@ The reasons are in [docs/adr](docs/adr). A principle changes through a new decis
 ## 3. Repository structure
 
 ```text
-cmd/mosaic            entry point, nothing else
-internal/platform     reads the operating system, one file per system
-internal/agent        integrations, discovery, registry, lifecycle, accounting; no I/O
-internal/storage      SQLite
-internal/ipc          Unix socket and named pipe
-internal/config       locations and configuration file
-internal/api          wire types and client
-internal/daemon       scan loop, API server, start and stop
-internal/cli          commands and rendering
-benchmarks/stresslab  synthetic agents and measurements
-docs/adr              decisions
-docs/RESEARCH.md      evidence behind the decisions
+cmd/mosaic         entry point, nothing else
+internal/platform  reads the operating system
+internal/agent     integrations, discovery, registry, lifecycle, accounting; no I/O
+internal/storage   SQLite
+internal/ipc       Unix socket and named pipe
+internal/config    locations and configuration file
+internal/api       wire types and client
+internal/daemon    scan loop, API server, start and stop
+internal/cli       commands and rendering
+benchmarks         method, results, and the program that produces them
+scripts            tasks that are too long for the Makefile
+docs/user          for people who use MOSAIC
+docs/internals     how it works, and what the systems and the providers really do
+docs/operations    development and release
+docs/adr           decisions
 ```
 
-Create a package when it has code that needs its own boundary. The brief's `isolation`, `scheduler`, `policy`,
-`pkg/sdk`, `plugins/` and `apps/` arrive with the versions that need them ([ROADMAP.md](ROADMAP.md)).
+- A file holds one topic and is named after it: `retention.go`, `monitor.go`. Every command has its own file.
+- The parts that differ between systems are in `_linux.go` and `_windows.go` files of the same topic.
+- A test is next to what it tests: `ownership.go`, `ownership_test.go`. What the tests of a package share is in
+  `harness_test.go`.
+- Create a package when it has code that needs its own boundary. Isolation, scheduling, policies, an SDK and plugins
+  arrive with the versions that need them.
 
 ## 4. Technology stack
 
 Go 1.26, one module, one binary, `CGO_ENABLED=0`. Direct dependencies, each limited to the package that needs it:
 
-| Module | Only in |
-| --- | --- |
-| `modernc.org/sqlite` | `internal/storage` |
-| `github.com/Microsoft/go-winio` | `internal/ipc`, Windows files |
-| `golang.org/x/sys` | `internal/platform`, `internal/ipc`, OS files of `internal/daemon` and `internal/cli` |
-| `github.com/spf13/cobra` | `internal/cli` |
-| `github.com/BurntSushi/toml` | `internal/config` |
+| Module | Only in | Reason |
+| --- | --- | --- |
+| `modernc.org/sqlite` | `internal/storage` | No cgo, so one machine builds both systems (ADR 0006) |
+| `github.com/Microsoft/go-winio` | `internal/ipc`, Windows files | Named pipes with overlapped I/O that reject remote clients |
+| `golang.org/x/sys` | `internal/platform`, `internal/ipc`, OS files of `internal/daemon` and `internal/cli` | System calls |
+| `github.com/spf13/cobra` | `internal/cli` | Flags after arguments, help, completion |
+| `github.com/BurntSushi/toml` | `internal/config` | Comments in a file that people edit, and unknown keys are detected |
 
 TypeScript starts with the OpenCode plugin in v0.1.0: strict mode, no `any`, every external input validated at run
 time. Rust needs a profile that shows Go is the problem.
@@ -97,7 +107,7 @@ names. No interface is needed, because a binary contains one of them.
 ## 6. Package boundaries
 
 Imports point downwards: `cli` → `daemon` → `api`, `storage`, `config`, `ipc` → `agent` → `platform`. The full
-table is in [ARCHITECTURE.md](ARCHITECTURE.md#1-components), and `depguard` in `.golangci.yml` enforces it.
+table is in [Architecture](docs/internals/architecture.md#packages), and `depguard` in `.golangci.yml` enforces it.
 
 - `internal/agent` performs no I/O. Its input is a process table and its output is a decision. This is what makes
   PID reuse and orphans testable, so keep it that way.
@@ -114,7 +124,7 @@ table is in [ARCHITECTURE.md](ARCHITECTURE.md#1-components), and `depguard` in `
 - Logs use `log/slog` with keys. **[hard]** Never log a command line, an environment variable or file content.
 - An interface needs two implementations in the same binary, or a test that cannot work without it.
 - Comments say why. A deliberate shortcut starts with `ponytail:` and names its limit and the way out.
-- User-visible text follows [DESIGN.md](DESIGN.md).
+- User-visible text follows [Command line style](docs/internals/cli-style.md).
 
 ## 8. Testing requirements
 
@@ -127,8 +137,9 @@ table is in [ARCHITECTURE.md](ARCHITECTURE.md#1-components), and `depguard` in `
 - **[hard]** A test only signals processes it started and only writes to `t.TempDir()`.
 
 ```sh
-make check          # what CI runs: format, vet, lint, tests with -race, vulnerabilities, both builds
-make test-windows   # from WSL2: builds the Windows test binaries and runs them natively on the host
+make fmt            # format and sort imports
+make -j check       # what CI runs: format, lint, tests with -race, vulnerabilities, both builds
+make test-windows   # from WSL2: builds the Windows test programs and runs them natively on the host
 ```
 
 Windows code that only compiled is not tested. Say so if you could not run it.
@@ -137,8 +148,8 @@ Windows code that only compiled is not tested. Say so if you could not run it.
 
 [SECURITY.md](SECURITY.md) is the reference. Short form:
 
-- **[hard]** Observation only is the default. An operation that changes a process needs consent, an audit event and
-  an entry in SECURITY.md.
+- **[hard]** Observation only is the default. An operation that changes a process needs consent, an audit event, an
+  entry in SECURITY.md, and a test that proves it cannot reach a process outside its target.
 - **[hard]** Command lines, environment variables, prompts and provider file contents are never stored, logged or
   returned.
 - **[hard]** Provider data is measured, never modified or deleted. Unknown data is treated as critical.
@@ -149,22 +160,25 @@ Windows code that only compiled is not tested. Say so if you could not run it.
 
 Semantic Versioning, `v` prefix, starting at v0.0.1. PATCH fixes, MINOR adds, MAJOR breaks. Before v1.0.0 a MINOR
 may break the API, the JSON or the configuration, and the changelog says so. The version inside the binary comes
-from the Git tag. There is no constant to edit. The release steps are in [CONTRIBUTING.md](CONTRIBUTING.md#releases).
+from the Git tag. There is no constant to edit. The steps are in [Release](docs/operations/release.md).
 
 ## 11. Documentation rules
 
 | You change | Update in the same commit |
 | --- | --- |
-| A command, flag, JSON key, exit code or setting | [DESIGN.md](DESIGN.md) |
-| Discovery, accounting, a capability, an endpoint, a table | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| A state or a transition | [LIFECYCLE.md](LIFECYCLE.md) |
+| A command, flag, JSON key or exit code | [docs/user/cli.md](docs/user/cli.md) |
+| A setting, a variable or a file location | [docs/user/configuration.md](docs/user/configuration.md) |
+| A capability or a limitation | [docs/user/platforms.md](docs/user/platforms.md) |
+| Discovery, accounting, an endpoint, a table | [docs/internals/architecture.md](docs/internals/architecture.md) |
+| A state or a transition | [docs/internals/lifecycle.md](docs/internals/lifecycle.md) |
 | What is read, written, stored or permitted | [SECURITY.md](SECURITY.md) |
 | Anything a user notices | [CHANGELOG.md](CHANGELOG.md), and [README.md](README.md) if it is about first use |
-| A finished or new plan item | [ROADMAP.md](ROADMAP.md) |
-| A decision that is hard to reverse | A new file in [docs/adr](docs/adr). Old ones are replaced, not rewritten |
+| A finished or new plan item | [docs/roadmap.md](docs/roadmap.md) |
+| A decision that is hard to reverse | A new record in [docs/adr](docs/adr/README.md). Old ones are replaced, not rewritten |
 
-Each fact has one home. Link to it instead of repeating it. Numbers in documents come from a run that somebody can
-repeat. Write in plain, short sentences.
+Each fact has one home. Link to it instead of repeating it. A new document goes into the folder of its reader and into
+[docs/README.md](docs/README.md). Plans, notes and reports stay out of the repository. Numbers come from a run that
+somebody can repeat. Write in plain, short sentences.
 
 ## 12. Development workflow
 
@@ -172,7 +186,7 @@ repeat. Write in plain, short sentences.
 2. Read the code you are about to change, its callers and its tests.
 3. If the change contradicts a decision, stop and propose a decision record first.
 4. Write the test that fails, then the code.
-5. Run `make check`, and `make test-windows` when shared or Windows code changed.
+5. Run `make -j check`, and `make test-windows` when shared or Windows code changed.
 6. Update the documents from section 11.
 7. Commit with [Conventional Commits](https://www.conventionalcommits.org), package as scope:
    `feat(agent): attribute orphans to their agent`. **[hard]** No co-author trailer for AI tools.
@@ -194,7 +208,7 @@ Work on a branch. Pushing, tagging and publishing need a request from the owner.
 
 - It works on Linux and Windows, or the gap is reported as a capability and documented.
 - A test fails without the change.
-- `make check` passes. You ran it, after the last edit.
+- `make check` passes. You ran it after the last edit.
 - Documents match the behaviour.
 - The failure path was tried once: the daemon is down, the permission is missing, the process is gone.
 - What was not verified is written down.
@@ -220,13 +234,14 @@ Read first, depending on the task:
 
 | Task | Read |
 | --- | --- |
-| Any change to discovery, identity or accounting | [ARCHITECTURE.md](ARCHITECTURE.md) sections 3 to 5, ADR 0005 and 0009 |
-| Windows or Linux system calls | Section 5 above, ADR 0008, [RESEARCH.md](docs/RESEARCH.md) sections 2 to 4 |
+| Discovery, identity or accounting | [Architecture](docs/internals/architecture.md#process-identity) from "Process identity" on, ADR 0005 and 0009 |
+| Windows or Linux system calls | Section 5 above, [Operating systems](docs/internals/operating-systems.md), ADR 0008 |
 | Limits, cgroups, jobs | ADR 0003 and 0004 first. Most obvious designs are ruled out there |
-| Agent states, hibernation, restore | [LIFECYCLE.md](LIFECYCLE.md), ADR 0007 |
-| Provider hooks, plugins, sessions | [ARCHITECTURE.md](ARCHITECTURE.md#7-integration-contract) section 7, [RESEARCH.md](docs/RESEARCH.md) section 5 |
-| Commands and output | [DESIGN.md](DESIGN.md) |
-| Performance | [BENCHMARKS.md](BENCHMARKS.md) |
+| Agent states, hibernation, restore | [Lifecycle](docs/internals/lifecycle.md), ADR 0007 |
+| Provider hooks, plugins, sessions | [Integrations](docs/internals/architecture.md#integrations), [Agent providers](docs/internals/providers.md) |
+| Commands and output | [Commands](docs/user/cli.md), [Command line style](docs/internals/cli-style.md) |
+| A new integration, command, capability or migration | The recipes in [Development](docs/operations/development.md#recipes) |
+| Performance | [Benchmarks](benchmarks/README.md) |
 
 Things that cost previous sessions time:
 

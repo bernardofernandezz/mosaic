@@ -1,8 +1,7 @@
 # Lifecycle
 
-This document defines what an agent is over time, which states it can be in, and who may change them.
-v0.0.1 implements a small part. Every row says since when it applies. The reasons for the shape are in
-[ADR 0007](docs/adr/0007-lifecycle-axes.md).
+What an agent is over time, which states it can be in, and who may change them. v0.0.1 implements a small part.
+Every row says since when it applies. The reasons for the shape are in [ADR 0007](../adr/0007-lifecycle-axes.md).
 
 ## Runs and sessions
 
@@ -34,13 +33,13 @@ conversation again.
 
 Set once, when the run begins.
 
-| Level | Condition | Since |
+| Level | Means | Since |
 | --- | --- | --- |
-| `observable` | The run was discovered | v0.0.1 |
-| `managed` | MOSAIC started it inside a cgroup or a job | v0.2.0 |
-| `cooperative` | The provider reports its session and its activity. Can be combined with a managed start | v0.1.0 |
+| `observable` | The run was discovered. It is measured, never modified | v0.0.1 |
+| `managed` | MOSAIC started it inside a cgroup or a job, so limits can apply | v0.2.0 |
+| `cooperative` | The provider reports its session and activity, and can be asked to checkpoint and resume. Can be combined with a managed start | v0.1.0 for reports, v0.4.0 for the rest |
 
-A discovered run cannot become managed later ([ADR 0003](docs/adr/0003-management-starts-at-launch.md)).
+A discovered run cannot become managed later ([ADR 0003](../adr/0003-management-starts-at-launch.md)).
 
 ## Phase of a run
 
@@ -106,13 +105,3 @@ user, and that command is not part of v0.0.1.
 
 `restoring` leads to `live` only after the provider confirmed the session. If it does not, the session goes
 back to `hibernated` and the error is shown. The checkpoint is kept in both cases.
-
-## Mapping to the states in the brief
-
-| Brief | Here |
-| --- | --- |
-| Discovered | level `observable` |
-| Managed | level `managed` or `cooperative` |
-| Running, Idle, Checkpointing, Suspended | phase of the run |
-| Restoring, Archived | state of the session |
-| Completed, Failed | outcome of the run |

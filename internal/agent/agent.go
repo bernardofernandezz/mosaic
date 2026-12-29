@@ -1,7 +1,7 @@
 // Package agent decides which processes belong to which coding agent, and what each agent uses.
 //
 // It performs no I/O of its own. It gets a process table and a Probe, so that PID reuse, orphans and
-// nested agents can be tested on invented tables. ARCHITECTURE.md sections 3 to 5 state the rules.
+// nested agents can be tested on invented tables. docs/internals/architecture.md states the rules.
 package agent
 
 import (

@@ -1,35 +1,62 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<p align="center">
+  <img src="assets/icon.svg" width="80" height="80" alt="MOSAIC logo">
+</p>
 
-# MOSAIC
+<h1 align="center">MOSAIC</h1>
 
-See what your coding agents really use, agent by agent, on Linux and Windows.
+<p align="center">See what your coding agents really use.</p>
 
-MOSAIC finds the coding agents running on your machine, groups every process they started, and records what
-each one costs in memory, CPU and disk. It runs locally as one small binary. It has no account, no network
-connection and no telemetry.
+<p align="center">
+  <a href="#install"><strong>Install</strong></a> ·
+  <a href="docs/README.md">Docs</a> ·
+  <a href="docs/roadmap.md">Roadmap</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
+
+MOSAIC finds the coding agents on your machine, groups every process they started, and records what each one costs in
+memory, CPU and disk. A task manager shows forty processes. MOSAIC shows which agent they belong to, and which of them
+were left behind by an agent that exited an hour ago.
+
+It works with Claude Code, OpenAI Codex and OpenCode, and with any other agent that you name in the configuration. It
+is one small program for Linux and Windows.
 
 ```text
-$ mosaic discover
-ID            AGENT        STATE      PID  PROCS  MEMORY PSS     AGE  PROJECT
-3f9a1c2e07bd  claude-code  running  81234      7     412 MiB  2h 14m  ~/code/api
-5d02b7719ae4  └ codex      running  81990      2     198 MiB     12m  ~/code/api
+$ mosaic agents list
+ID            AGENT        STATE       PID  PROCS  MEMORY PSS  CPU     AGE  PROJECT
+3f9a1c2e07bd  claude-code  running   81234      7     412 MiB  38%  2h 14m  ~/code/api
+5d02b7719ae4  └ codex      running   81990      2     198 MiB   3%     12m  ~/code/api
+b81e44f0a92c  opencode     leftover  70412      1    61.0 MiB   0%   3h 5m  ~/code/web
 ```
 
-**v0.0.1 only observes.** It never limits, suspends or ends a process. Limits, scheduling and hibernation are
-planned in that order, and [ROADMAP.md](ROADMAP.md) says what has to be proven before each one ships.
+**v0.0.1 only observes.** It never limits, suspends or ends a process. Limits, scheduling and hibernation are planned in
+that order, and the [roadmap](docs/roadmap.md) says what has to be proven before each one ships.
+
+## What you get
+
+- **One line per agent.** Compilers, language servers and tool servers count for the agent that started them. An agent
+  that another agent started is listed below it.
+- **Leftovers.** Processes that outlive their agent stay in the list until they are gone.
+- **Honest numbers.** Every value names how it was measured. What was not measured is a dash, never a zero.
+- **History.** A background daemon records every agent, with limits for age and size.
+- **Scripts.** Every result is also available as `--json`, with stable keys and exit codes.
+- **Privacy.** No account, no telemetry, no network connection. Command lines, environment variables and prompts are
+  never stored.
+
+## Requirements
+
+- Linux, WSL2 or Windows on x86-64. [Platforms](docs/user/platforms.md) says what differs between them.
+- No root and no Administrator rights.
+- [Go](https://go.dev/dl/) 1.26 or newer, only if you build it yourself.
 
 ## Install
 
-Download the program for your system from the
-[releases](https://github.com/bernardofernandezz/mosaic/releases), or install it with
-[Go](https://go.dev/dl/) 1.26 or newer:
+Download the program for your system from the [releases](https://github.com/bernardofernandezz/mosaic/releases), or
+install it with Go:
 
 ```sh
 go install github.com/bernardofernandezz/mosaic/cmd/mosaic@latest
 ```
-
-Releases are built for x86-64. On other processors, install it with Go. It compiles for ARM64, but nobody has
-tested it there.
 
 ## Use
 
@@ -38,21 +65,18 @@ mosaic discover              # find agents now, without a daemon
 mosaic doctor                # what this machine supports, and what is wrong
 
 mosaic daemon start          # record in the background
-mosaic agents list           # running agents, and processes that agents left behind
+mosaic agents list           # running agents and leftovers
 mosaic agents inspect 3f9a   # one agent in detail
 mosaic monitor               # live view
 mosaic daemon stop
 ```
 
-Every command that prints a result accepts `--json`.
+[Commands](docs/user/cli.md) explains the output and what scripts can rely on.
 
-The daemon does not start by itself after a logout or a restart. You can put `mosaic daemon start` into the
-profile of your shell: if the daemon runs already, the command only says so.
+## Configure
 
-## What it recognises
-
-Claude Code, OpenAI Codex and OpenCode work without configuration. Anything else is a few lines in the
-configuration file:
+Everything works without a configuration file. Add one to name an agent that MOSAIC does not know, or to change how
+often it measures and how long it remembers:
 
 ```toml
 [[agents]]
@@ -60,31 +84,44 @@ name = "aider"
 programs = ["aider"]
 ```
 
-## Platforms
+`mosaic doctor` prints where the file belongs. [Configuration](docs/user/configuration.md) lists every setting and
+environment variable.
 
-| | Linux | WSL2 | Windows |
-| --- | --- | --- | --- |
-| Agents, processes, memory, CPU | yes | yes | yes |
-| Proportional memory (PSS), project directory, pressure averages | yes | yes, for the virtual machine | no |
-| CPU of short-lived children | yes | yes | no |
-| Agents on the other side of WSL | – | no | no |
+## How it works
 
-`mosaic doctor` shows the exact answer for your machine, including what the system could do and MOSAIC does not
-use yet. macOS is not supported.
+```text
+┌──────────────┐   Unix socket or   ┌──────────┐   every 5 seconds   ┌───────────────┐
+│ command line │ ──── named pipe ──▶│  daemon  │ ───────────────────▶│ process table │
+└──────────────┘                    └────┬─────┘                     └───────────────┘
+                                         ▼
+                                      SQLite
+```
 
-## Documentation
+The program has two roles, a command line and a daemon that runs as your user. At every scan the daemon reads the
+process table, finds the agents in it by their program names, and gives every other process to the agent that started
+it. Memory is measured for those processes only. `mosaic discover` does the same once, without a daemon.
 
-| Read | For |
-| --- | --- |
-| [PROJECT.md](PROJECT.md) | The problem, the scope and the vocabulary |
-| [DESIGN.md](DESIGN.md) | Commands, JSON and exit codes, configuration |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | How it works, how numbers are obtained, known limitations |
-| [LIFECYCLE.md](LIFECYCLE.md) | The states of an agent |
-| [SECURITY.md](SECURITY.md) | Access, stored data, threat model |
-| [ROADMAP.md](ROADMAP.md) | What comes next |
-| [BENCHMARKS.md](BENCHMARKS.md) | Method and results |
-| [docs/RESEARCH.md](docs/RESEARCH.md), [docs/adr](docs/adr) | Evidence and decisions |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Building, testing, contributing |
+[Architecture](docs/internals/architecture.md) describes the packages, how a process is identified, and how each number
+is obtained. The [decision records](docs/adr/README.md) say why.
+
+## Develop
+
+```sh
+git clone https://github.com/bernardofernandezz/mosaic
+cd mosaic
+make build     # ./mosaic
+make check     # everything that CI runs
+```
+
+`make` lists the other tasks. On Windows, use `go build ./cmd/mosaic` and `go test ./...`.
+[Development](docs/operations/development.md) covers the tests, a private instance for trying a build, and recipes for
+common changes.
+
+## Contribute
+
+Bug reports, fixes and new integrations are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Coding agents, and
+the people who use them here, follow [CLAUDE.md](CLAUDE.md). Report security problems
+[privately](SECURITY.md#reporting-a-vulnerability).
 
 ## License
 

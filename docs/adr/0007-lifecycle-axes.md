@@ -4,8 +4,8 @@ Accepted, 2026-12-28.
 
 ## Context
 
-The brief lists ten states: discovered, managed, running, idle, checkpointing, suspended, restoring,
-completed, archived, failed. As one state machine they contradict each other. An agent is managed *and*
+An agent can be discovered, managed, running, idle, checkpointing, suspended, restoring, completed,
+archived or failed. As the states of one machine these contradict each other. An agent is managed *and*
 running. It is completed *and* archived. Every combination would need its own state and its own rules.
 
 Restoration breaks a single machine in another way. A restored session is a new process with a new
@@ -24,7 +24,8 @@ Two entities. A **run** is one process tree from start to exit, and it is what a
 | Outcome | exited run | `unknown`, `completed`, `failed` |
 | Session state | session | `live`, `hibernated`, `restoring`, `archived` |
 
-All ten states of the brief are covered. [LIFECYCLE.md](../../LIFECYCLE.md) has the transitions.
+Each of the ten words has its place on one axis. [Lifecycle](../internals/lifecycle.md) has the
+transitions.
 
 v0.0.1 implements runs with the phases `running` and `exited` and the outcome `unknown`. The code contains
 only those values.

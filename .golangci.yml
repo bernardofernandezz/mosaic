@@ -44,7 +44,7 @@ linters:
         - G204 # starting a program from a variable: the daemon starts itself
         - G304 # opening a path from a variable: reading /proc and the state directory is the job
         - G703 # the same, by taint analysis
-    # The table in ARCHITECTURE.md, section 1. Whatever is not listed is forbidden.
+    # The table in docs/internals/architecture.md. Whatever is not listed is forbidden.
     depguard:
       rules:
         platform:

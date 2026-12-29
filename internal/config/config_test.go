@@ -28,21 +28,22 @@ func TestDefaultsAndDocumentedExample(t *testing.T) {
 		t.Errorf("defaults = %+v", missing)
 	}
 
-	// The example in DESIGN.md must be valid and must show the real defaults.
-	design, err := os.ReadFile(filepath.Join("..", "..", "DESIGN.md"))
+	// The documented example must be valid and must show the real defaults.
+	const path = "../../docs/user/configuration.md"
+	document, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, example, _ := strings.Cut(string(design), "```toml\n")
+	_, example, _ := strings.Cut(string(document), "```toml\n")
 	example, _, _ = strings.Cut(example, "```")
 	documented, err := load(t, example)
 	if err != nil {
-		t.Fatalf("the example in DESIGN.md is not valid: %v", err)
+		t.Fatalf("the example in %s is not valid: %v", path, err)
 	}
 	if documented.Interval != missing.Interval || documented.RecordEvery != missing.RecordEvery ||
 		documented.Retention != missing.Retention || documented.MaxSize != missing.MaxSize ||
 		documented.LogLevel != missing.LogLevel || documented.LogLevel != slog.LevelInfo {
-		t.Errorf("DESIGN.md documents %+v, but the defaults are %+v", documented, missing)
+		t.Errorf("%s documents %+v, but the defaults are %+v", path, documented, missing)
 	}
 	if len(documented.Integrations) != 4 || documented.Integrations[3].Name != "aider" || !documented.Integrations[3].Features.Storage {
 		t.Errorf("integrations = %+v", documented.Integrations)

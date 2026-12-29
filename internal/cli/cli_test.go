@@ -57,7 +57,7 @@ func TestBrokenConfiguration(t *testing.T) {
 	}
 }
 
-// DESIGN.md promises these things about every command that prints JSON.
+// These are promises to scripts, for every command that prints JSON.
 func TestJSONContract(t *testing.T) {
 	t.Parallel()
 	h := newHome(t)
@@ -99,9 +99,9 @@ func TestJSONContract(t *testing.T) {
 	}
 }
 
-// A command without an entry in DESIGN.md has no contract.
 func TestEveryCommandIsDocumented(t *testing.T) {
-	design, err := os.ReadFile("../../DESIGN.md")
+	const path = "../../docs/user/cli.md"
+	document, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -110,8 +110,8 @@ func TestEveryCommandIsDocumented(t *testing.T) {
 		for _, command := range parent.Commands() {
 			if command.HasSubCommands() {
 				visit(command)
-			} else if !strings.Contains(string(design), "| `"+command.CommandPath()) {
-				t.Errorf("DESIGN.md does not list %q", command.CommandPath())
+			} else if !strings.Contains(string(document), "| `"+command.CommandPath()) {
+				t.Errorf("%s does not list %q", path, command.CommandPath())
 			}
 		}
 	}
