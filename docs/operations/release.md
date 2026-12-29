@@ -21,5 +21,9 @@ check that the changelog describes the version, and publish the files that CI bu
 the licences of the libraries inside them. In a public repository it also signs where they come from. The job that may
 write to the repository runs no code from it.
 
+The [install scripts](../../scripts) find the new version by themselves. They rely on the names of the files, so a new name
+needs a change there. People run them from `main`: a change works for everybody as soon as it is merged, also with the
+releases that exist.
+
 `make release` writes the same files to `dist/`, so you can look at them before you push the tag. Builds are
 reproducible: the same commit and Go version give the same bytes.

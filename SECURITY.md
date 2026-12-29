@@ -27,6 +27,13 @@ processes, so `doctor` warns about it.
 | The configuration file | Read |
 | Provider data directories | Read names and sizes, only when you run `storage status` |
 
+The install scripts are not part of the program. They download it and its checksum from GitHub over HTTPS and write one
+file: `~/.local/bin/mosaic`, or `%LOCALAPPDATA%\Programs\mosaic\mosaic.exe`. On Windows they also add that directory to
+the `PATH` of your user. They stop no process. The checksum finds a damaged download. It comes from the same place as the
+program, so it does not protect against a release that somebody else replaced. For that, check the
+[attestation](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations):
+`gh attestation verify <file> --repo bernardofernandezz/mosaic`.
+
 Later versions will add operations that change processes. Each one will be listed here, will be off by
 default and will need your consent.
 

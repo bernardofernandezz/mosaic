@@ -10,6 +10,8 @@ listed here.
 ### Added
 
 - Programs for ARM64, on Linux and Windows. CI runs all tests on both.
+- Install scripts for Linux, WSL2 and Windows. They check the checksum, need no root and no Administrator, and also
+  update a program that is there.
 
 ### Changed
 

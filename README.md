@@ -41,7 +41,26 @@ It works with Claude Code, OpenAI Codex and OpenCode, and with any other agent t
 
 MOSAIC runs on Linux, WSL2 and Windows, on x86-64 and ARM64. It needs no root and no Administrator rights.
 
-### Program
+### Script
+
+On Linux and WSL2:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/bernardofernandezz/mosaic/main/scripts/install.sh | sh
+```
+
+On Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/bernardofernandezz/mosaic/main/scripts/install.ps1 | iex
+```
+
+The script downloads the latest release, checks its checksum and installs it for your user only: into `~/.local/bin`, or
+into `%LOCALAPPDATA%\Programs\mosaic`, which it adds to your `PATH`. Run it again to update. To read it first, open
+[install.sh](scripts/install.sh) or [install.ps1](scripts/install.ps1). The top of each one says how to choose a version
+or another directory.
+
+### By hand
 
 Download the file for your system from the [releases](https://github.com/bernardofernandezz/mosaic/releases):
 

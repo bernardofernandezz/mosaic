@@ -83,10 +83,6 @@ jobs:
         run: git tag v0.0.0-trial # only in this checkout
       - name: Build the release files
         run: make release
-      - name: Check that the program knows its version
-        run: |
-          tag=$(git describe --exact-match --tags)
-          test "$("./dist/mosaic-$tag-linux-amd64" --version)" = "$tag"
       - name: Upload the release files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -95,12 +91,65 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Installs what Package built, as a user does. So every program of a release runs once on the
+  # system it is for. This machine is thrown away afterwards, so the default directory and PATH are
+  # tested here and not in install_test.go.
+  install:
+    name: Install (${{ matrix.system }})
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: Linux, os: ubuntu-latest }
+          - { system: Linux ARM64, os: ubuntu-24.04-arm }
+          - { system: Windows, os: windows-latest }
+          - { system: Windows ARM64, os: windows-11-arm }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Arrange them like the releases on GitHub
+        shell: bash
+        run: |
+          tag=$(ls dist/SHA256SUMS-*)
+          tag=${tag#dist/SHA256SUMS-}
+          mkdir -p "releases/download/$tag"
+          mv dist/* "releases/download/$tag"
+          echo "MOSAIC_VERSION=$tag" >> "$GITHUB_ENV"
+      - name: Install and run on Linux
+        if: runner.os == 'Linux'
+        run: |
+          MOSAIC_RELEASES_URL="file://$PWD/releases" sh < scripts/install.sh
+          test "$(~/.local/bin/mosaic --version)" = "$MOSAIC_VERSION"
+          ~/.local/bin/mosaic discover
+      - name: Install and run on Windows
+        if: runner.os == 'Windows'
+        shell: powershell # only Windows PowerShell reads file://
+        run: |
+          $before = '%USERPROFILE%\not-expanded'
+          Set-ItemProperty HKCU:\Environment Path $before -Type ExpandString
+          $env:MOSAIC_RELEASES_URL = "file:///$PWD/releases"
+          Get-Content -Raw scripts/install.ps1 | Invoke-Expression
+          if ((mosaic --version) -ne $env:MOSAIC_VERSION) { throw 'wrong version' }
+          mosaic discover
+          $path = (Get-Item HKCU:\Environment).GetValue('Path', '', 'DoNotExpandEnvironmentNames')
+          if ($path -ne "$before;$env:LOCALAPPDATA\Programs\mosaic") { throw "PATH of the user is $path" }
+
   # The one check that branch protection has to require. Add every new job to `needs`.
   # always(), because a skipped job counts as passed there.
   check:
     name: Check
     if: ${{ always() }}
-    needs: [lint, test, package]
+    needs: [lint, test, package, install]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
