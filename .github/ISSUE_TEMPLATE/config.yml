@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Ask a question
+    url: https://github.com/bernardofernandezz/mosaic/discussions
+    about: For anything that is neither a bug nor a feature.
   - name: Report a security problem
     url: https://github.com/bernardofernandezz/mosaic/security/policy
     about: Please do not open a public issue for it.

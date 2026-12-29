@@ -14,16 +14,37 @@ go test ./...
 
 | Task | Command |
 | --- | --- |
-| Everything that CI runs | `make check`, or `make -j check` to run it side by side |
+| What CI checks | `make check`, or `make -j check` to run it side by side |
 | Tests with the race detector | `make test` |
 | One test | `go test -run TestOrphans ./internal/agent` |
 | Format and sort imports | `make fmt` |
-| Conventions and package boundaries, for both systems | `make lint` |
+| Conventions and package boundaries for both systems, and the workflows | `make lint` |
 | Known vulnerabilities | `make vulnerabilities` |
 | Windows tests from WSL2, run natively on the host | `make test-windows` |
 
 The first `make lint` compiles the linter, which takes a few minutes. CI uses the same tasks with the same pinned
 versions.
+
+## CI
+
+[ci.yml](../../.github/workflows/ci.yml) runs for every pull request and every commit on `main`:
+
+| Job | What it proves |
+| --- | --- |
+| Lint | Format, conventions, package boundaries, workflows, and no known vulnerabilities |
+| Test (Linux), Test (Windows) | The tests pass natively on both systems, with the race detector |
+| Package | The files of a release can be built. They stay with the run for 7 days, as the artifact `dist` |
+| Check | All of the above passed. Branch protection needs only this one |
+
+A [release](release.md) runs the same jobs and publishes what Package built.
+
+What else looks at the repository:
+
+- **CodeRabbit** reviews pull requests with the rules in [.coderabbit.yaml](../../.coderabbit.yaml). If it does not start
+  by itself, comment `@coderabbitai review`. It advises, and `Check` decides. `main` takes only pull requests without
+  open review threads.
+- **CodeQL** and **secret scanning** are set up in the repository settings, not in a file.
+- **Dependabot** updates Go modules and actions once a week. The tools pinned in the Makefile are updated by hand.
 
 ## Try a build
 
