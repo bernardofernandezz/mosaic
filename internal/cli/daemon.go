@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -22,11 +21,7 @@ func (a *app) daemonRun() *cobra.Command {
 		Short: "Run the daemon in the foreground, until Ctrl+C",
 		Args:  exactly(),
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			paths, err := config.Locate()
-			if err != nil {
-				return err
-			}
-			settings, err := config.Load(paths.File)
+			paths, settings, err := loadSettings()
 			if err != nil {
 				return err
 			}
@@ -67,7 +62,7 @@ func (a *app) daemonStart() *cobra.Command {
 				return err
 			}
 			if result.Hint != "" {
-				fmt.Fprintln(a.err, "mosaic: "+clean(result.Hint))
+				fmt.Fprintln(a.err, "mosaic: "+sanitize(result.Hint))
 			}
 			if a.json {
 				return a.printJSON(result.Status)
@@ -117,7 +112,7 @@ func (a *app) daemonStatus() *cobra.Command {
 		Short: "Show how the daemon is and what it uses itself",
 		Args:  exactly(),
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			status, err := ask(cmd.Context(), (*api.Client).Status)
+			status, err := fromDaemon(cmd.Context(), (*api.Client).Status)
 			if err != nil {
 				return err
 			}
@@ -127,30 +122,18 @@ func (a *app) daemonStatus() *cobra.Command {
 			measure, bytes := status.Usage.Memory.Primary()
 			scans := status.Scans
 			list := [][2]string{
-				{"daemon", fmt.Sprintf("running for %s, process %d, version %s", span(time.Since(status.StartedAt)), status.PID, status.Version)},
+				{"daemon", fmt.Sprintf("running for %s, process %d, version %s", formatDuration(time.Since(status.StartedAt)), status.PID, status.Version)},
 				{"mode", status.Mode + ", nothing is ever modified"},
 				{"agents", fmt.Sprintf("%d running", status.Agents)},
 				{"scans", fmt.Sprintf("%d, one every %gs, %d failed, %.1f ms on average", scans.Count, scans.IntervalSeconds, scans.Failed, scans.AverageMS)},
-				{"uses", fmt.Sprintf("%s %s memory, %.2f%% of one CPU", optionalSize(bytes), measure, status.Usage.CPUPercent)},
-				{"state", path(status.StateDir)},
-				{"config", path(status.ConfigFile)},
+				{"uses", fmt.Sprintf("%s %s memory, %.2f%% of one CPU", formatOptional(bytes, formatSize), measure, status.Usage.CPUPercent)},
+				{"state", formatPath(status.StateDir)},
+				{"config", formatPath(status.ConfigFile)},
 			}
 			for _, warning := range status.Warnings {
-				list = append(list, [2]string{"warning", clean(warning)})
+				list = append(list, [2]string{"warning", sanitize(warning)})
 			}
-			return pairs(a.out, list)
+			return printFields(a.out, list)
 		},
 	}
-}
-
-// ask connects to the daemon and asks one question. A daemon that hangs must not hang the command.
-func ask[T any](ctx context.Context, question func(*api.Client, context.Context) (T, error)) (T, error) {
-	c, err := client()
-	if err != nil {
-		var nothing T
-		return nothing, err
-	}
-	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-	return question(c, ctx)
 }

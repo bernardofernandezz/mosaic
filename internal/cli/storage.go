@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 
 	"github.com/spf13/cobra"
 
@@ -40,16 +41,12 @@ func (a *app) storageStatus() *cobra.Command {
 		Short: "Show what MOSAIC and the agents keep on disk",
 		Args:  exactly(),
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			paths, err := config.Locate()
-			if err != nil {
-				return err
-			}
-			settings, err := config.Load(paths.File)
+			paths, settings, err := loadSettings()
 			if err != nil {
 				return err
 			}
 			view := storageView{ProviderData: []providerData{}}
-			database, err := ask(cmd.Context(), (*api.Client).Storage)
+			database, err := fromDaemon(cmd.Context(), (*api.Client).Storage)
 			switch {
 			case err == nil:
 				view.Database = &database
@@ -63,7 +60,7 @@ func (a *app) storageStatus() *cobra.Command {
 			}
 			for _, integration := range settings.Integrations {
 				for _, dir := range integration.DataDirs {
-					view.ProviderData = append(view.ProviderData, measure(integration.Name, config.ExpandHome(dir)))
+					view.ProviderData = append(view.ProviderData, measureDirectory(integration.Name, config.ExpandHome(dir)))
 				}
 			}
 			if a.json {
@@ -78,14 +75,14 @@ func (a *app) printStorage(view storageView) error {
 	if d := view.Database; d != nil {
 		oldest := "nothing recorded yet"
 		if d.OldestSampleAt != nil {
-			oldest = moment(*d.OldestSampleAt)
+			oldest = formatTime(*d.OldestSampleAt)
 		}
-		err := pairs(a.out, [][2]string{
-			{"database", path(d.Path)},
-			{"size", fmt.Sprintf("%s, limited to %s", size(d.SizeBytes), size(d.LimitBytes))},
+		err := printFields(a.out, [][2]string{
+			{"database", formatPath(d.Path)},
+			{"size", fmt.Sprintf("%s, limited to %s", formatSize(d.SizeBytes), formatSize(d.LimitBytes))},
 			{"content", fmt.Sprintf("%s, %s, %s", plural(d.Runs, "run", "runs"), plural(d.Samples, "sample", "samples"), plural(d.Events, "event", "events"))},
 			{"oldest", fmt.Sprintf("%s, removed after %s", oldest, plural(d.RetentionDays, "day", "days"))},
-			{"disk", optionalSize(view.FreeBytes) + " free"},
+			{"disk", formatOptional(view.FreeBytes, formatSize) + " free"},
 		})
 		if err != nil {
 			return err
@@ -94,21 +91,21 @@ func (a *app) printStorage(view storageView) error {
 	}
 	t := &table{header: []string{"AGENT", ">DATA", ">FILES", "DIRECTORY"}}
 	for _, p := range view.ProviderData {
-		bytes, files, where := none, none, path(p.Path)
+		bytes, files, where := notMeasured, notMeasured, formatPath(p.Path)
 		if p.SizeBytes != nil {
-			bytes, files = size(*p.SizeBytes), fmt.Sprint(*p.Files)
+			bytes, files = formatSize(*p.SizeBytes), strconv.Itoa(*p.Files)
 		}
 		if p.Problem != "" {
 			where += " (" + p.Problem + ")"
 		}
-		t.add(clean(p.Agent), bytes, files, where)
+		t.add(sanitize(p.Agent), bytes, files, where)
 	}
 	return t.print(a.out)
 }
 
-// measure adds up the files below a directory. Links inside it are not followed, so nothing outside
-// is counted and nothing is counted twice.
-func measure(name, dir string) providerData {
+// measureDirectory adds up the files below a directory. Links inside it are not followed, so nothing
+// outside is counted and nothing is counted twice.
+func measureDirectory(name, dir string) providerData {
 	data := providerData{Agent: name, Path: dir}
 	root, err := filepath.EvalSymlinks(dir) // the directory itself is often a link
 	if errors.Is(err, os.ErrNotExist) {
