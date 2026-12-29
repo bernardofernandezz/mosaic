@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# AGENTS.md is read without being named here.
+reviews:
+  high_level_summary_in_walkthrough: true # the description belongs to the author
+  path_instructions:
+    - path: "**/*.go"
+      instructions: >-
+        Check the hard rules in AGENTS.md first: nothing signals or changes an agent process, no command line,
+        environment variable or prompt is stored, logged or returned, and data that was not measured is never shown
+        as zero. Linux and Windows are equal: a change in a _linux.go file needs its counterpart in _windows.go, or
+        "unsupported" with a reason. Do not repeat what golangci-lint reports.
+    - path: "**/*_test.go"
+      instructions: >-
+        A test signals only processes it started and writes only to t.TempDir(). Do not ask for tests of private
+        helpers. docs/internals/10_testing.md says where a test belongs.
+    - path: ".github/workflows/**"
+      instructions: >-
+        Actions are pinned by commit. Permissions are minimal, and a job with a write token runs no code of this
+        repository. Every new job of ci.yml is in the needs of the job "check".
+knowledge_base:
+  code_guidelines:
+    filePatterns:
+      - {files: SECURITY.md, applyTo: "**/*.go"}
+      - {files: "docs/internals/*.md", applyTo: "{cmd,internal}/**/*.go"}
