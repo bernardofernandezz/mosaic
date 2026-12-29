@@ -13,6 +13,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"syscall"
 	"testing"
 )
 
@@ -25,6 +26,7 @@ func TestMain(m *testing.M) {
 }
 
 func TestInstall(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(s setup) {
 		s.succeeds("Installed MOSAIC v0.0.9")
 		s.holds("program of v0.0.9")
@@ -38,6 +40,7 @@ func TestInstall(t *testing.T) {
 }
 
 func TestInstallRefuses(t *testing.T) {
+	t.Parallel()
 	for name, test := range map[string]struct{ version, processor, want string }{
 		"wrong checksum":            {version: "v0.0.7", want: "the checksum of mosaic-v0.0.7-"},
 		"file missing":              {version: "v0.0.6", want: "the download failed"},
@@ -47,6 +50,7 @@ func TestInstallRefuses(t *testing.T) {
 		"release without processor": {version: "v0.0.1", processor: "ARM64", want: "release v0.0.1 has no program for"},
 	} {
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			eachShell(t, func(s setup) {
 				if err := os.WriteFile(s.program(), []byte("the old program"), 0o600); err != nil {
 					s.Fatal(err)
@@ -65,6 +69,7 @@ func TestInstallRefuses(t *testing.T) {
 
 // Linux replaces a program that is running. On Windows the script refuses, and says what to do.
 func TestInstallWhileTheProgramRuns(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(s setup) {
 		self, err := os.Executable()
 		if err != nil {
@@ -74,7 +79,11 @@ func TestInstallWhileTheProgramRuns(t *testing.T) {
 		if err != nil {
 			s.Fatal(err)
 		}
-		if err := os.WriteFile(s.program(), content, 0o700); err != nil {
+		// Linux does not run a file that a child of another test holds open for writing.
+		syscall.ForkLock.RLock()
+		err = os.WriteFile(s.program(), content, 0o700)
+		syscall.ForkLock.RUnlock()
+		if err != nil {
 			s.Fatal(err)
 		}
 		running := exec.Command(s.program())
@@ -106,6 +115,7 @@ func TestInstallWhileTheProgramRuns(t *testing.T) {
 }
 
 func TestScriptThatIsCutOffDoesNothing(t *testing.T) {
+	t.Parallel()
 	eachShell(t, func(s setup) {
 		whole := strings.TrimSpace(s.script)
 		for _, end := range []int{len(whole) / 2, strings.LastIndex(whole, "\n")} {
@@ -139,9 +149,10 @@ func eachShell(t *testing.T, test func(setup)) {
 		t.Fatal(err)
 	}
 	server := httptest.NewServer(http.HandlerFunc(serve))
-	defer server.Close()
+	t.Cleanup(server.Close)
 	for _, shell := range shells {
 		t.Run(shell, func(t *testing.T) {
+			t.Parallel() // Windows PowerShell can take many seconds to start
 			if _, err := exec.LookPath(shell); err != nil {
 				t.Skip(err)
 			}
