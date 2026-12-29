@@ -25,4 +25,4 @@ A wrong number is a bug too. Report it with the output of `mosaic doctor`. Repor
   semantics, `--json` keys, exit codes and the database schema.
 - A new dependency needs a reason: what it does that the standard library or a few lines cannot.
 
-Contributions are licensed under the [Apache License 2.0](LICENSE).
+Everybody who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md). Contributions are licensed under the [Apache License 2.0](LICENSE).

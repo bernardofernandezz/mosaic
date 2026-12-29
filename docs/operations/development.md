@@ -38,6 +38,14 @@ versions.
 
 A [release](release.md) runs the same jobs and publishes what Package built.
 
+What else looks at the repository:
+
+- **CodeRabbit** reviews pull requests with the rules in [.coderabbit.yaml](../../.coderabbit.yaml). If it does not start
+  by itself, comment `@coderabbitai review`. It advises, and `Check` decides. `main` takes only pull requests without
+  open review threads.
+- **CodeQL** and **secret scanning** are set up in the repository settings, not in a file.
+- **Dependabot** updates Go modules and actions once a week. The tools pinned in the Makefile are updated by hand.
+
 ## Try a build
 
 Give it a state directory of its own, so that it never touches your recorded data:
