@@ -51,23 +51,12 @@ func PrepareDir(dir string) error {
 	return nil
 }
 
-// Lock takes one of the locks until release is called or the process ends in any way. It does not
-// wait, and returns ErrLocked if another process has it.
-func Lock(dir, name string) (release func(), err error) {
-	file, err := os.OpenFile(filepath.Join(dir, name), os.O_RDWR|os.O_CREATE, 0o600)
-	if err != nil {
-		return nil, fmt.Errorf("lock the state directory: %w", err)
-	}
-	err = windows.LockFileEx(windows.Handle(file.Fd()),
+// errHeld is what lockFile returns if another process has the lock.
+const errHeld = windows.ERROR_LOCK_VIOLATION
+
+func lockFile(file *os.File) error {
+	return windows.LockFileEx(windows.Handle(file.Fd()),
 		windows.LOCKFILE_EXCLUSIVE_LOCK|windows.LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &windows.Overlapped{})
-	if err != nil {
-		file.Close()
-		if errors.Is(err, windows.ERROR_LOCK_VIOLATION) {
-			return nil, ErrLocked
-		}
-		return nil, fmt.Errorf("lock the state directory: %w", err)
-	}
-	return func() { file.Close() }, nil
 }
 
 // address derives the name of the pipe from the directory. Windows ignores case in paths.

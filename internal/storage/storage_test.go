@@ -27,7 +27,10 @@ func openAt(t *testing.T, path string) *Store {
 	return s
 }
 
-func newStore(t *testing.T) *Store { return openAt(t, filepath.Join(t.TempDir(), "mosaic.db")) }
+func newStore(t *testing.T) *Store {
+	t.Helper()
+	return openAt(t, filepath.Join(t.TempDir(), "mosaic.db"))
+}
 
 func run(id string, started time.Time) agent.Agent {
 	return agent.Agent{
@@ -169,14 +172,14 @@ func TestDamagedDatabaseIsKept(t *testing.T) {
 
 	// Damage inside of a real database.
 	path = filepath.Join(t.TempDir(), "mosaic.db")
-	real, err := Open(t.Context(), path)
+	good, err := Open(t.Context(), path)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for i := range 200 {
-		write(t, real, Batch{Agents: []agent.Agent{run(fmt.Sprintf("%04d", i), start)}})
+		write(t, good, Batch{Agents: []agent.Agent{run(fmt.Sprintf("%04d", i), start)}})
 	}
-	real.Close()
+	good.Close()
 	content, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)

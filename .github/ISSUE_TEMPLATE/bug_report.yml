@@ -1,0 +1,74 @@
+name: Bug report
+description: Something does not work, or a number is wrong
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A wrong number is a bug too.
+
+        Do not paste command lines or environment variables of your agents. They can contain prompts and keys.
+        Report security problems privately, as [SECURITY.md](https://github.com/bernardofernandezz/mosaic/blob/main/SECURITY.md) explains.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the existing issues.
+          required: true
+        - label: It is not one of the [known limitations](https://github.com/bernardofernandezz/mosaic/blob/main/docs/user/platforms.md#known-limitations).
+          required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Finding agents and their processes
+        - Memory or CPU numbers
+        - Daemon
+        - Commands, output or JSON
+        - History and storage
+        - Installation
+        - Documentation
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: The commands you ran, and which agent was running.
+      placeholder: |
+        1. Start Claude Code in a project
+        2. Run `mosaic daemon start`
+        3. Run `mosaic agents list`
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: For a number, say where the other number comes from, for example the task manager.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `mosaic doctor`
+      description: It has the version, the system and what MOSAIC can do on it.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The last lines of `daemon.log`, if the daemon is involved. `mosaic doctor` prints the directory.
+      render: text

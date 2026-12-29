@@ -4,10 +4,10 @@ Accepted, 2026-12-28.
 
 ## Context
 
-The brief proposes `cmd/mosaic` and `cmd/mosaicd`. Two binaries can be installed at different versions,
-and `go install …/cmd/mosaic@latest` installs only one of them, which would leave a CLI that cannot
-start its own daemon. The argument for two binaries is a lighter CLI. Measured, linking SQLite moves
-start-up from 1.00 ms to 1.45 ms.
+The common design is a program for the user, `mosaic`, and another one for the daemon, `mosaicd`. Two
+binaries can be installed at different versions, and `go install …/cmd/mosaic@latest` installs only one
+of them, which would leave a CLI that cannot start its own daemon. The argument for two binaries is a
+lighter CLI. Measured, linking SQLite moves start-up from 1.00 ms to 1.45 ms.
 
 ## Decision
 

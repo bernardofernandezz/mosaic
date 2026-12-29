@@ -1,90 +1,113 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<p align="center">
+  <img src="assets/icon.svg" width="80" height="80" alt="MOSAIC logo">
+</p>
 
-# MOSAIC
+<h1 align="center">MOSAIC</h1>
 
-See what your coding agents really use, agent by agent, on Linux and Windows.
+<p align="center">See what your coding agents really use.</p>
 
-MOSAIC finds the coding agents running on your machine, groups every process they started, and records what
-each one costs in memory, CPU and disk. It runs locally as one small binary. It has no account, no network
-connection and no telemetry.
+<p align="center">
+  <a href="#install"><strong>Install</strong></a> ·
+  <a href="docs/README.md">Docs</a> ·
+  <a href="docs/roadmap.md">Roadmap</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
 
-```text
-$ mosaic discover
-ID            AGENT        STATE      PID  PROCS  MEMORY PSS     AGE  PROJECT
-3f9a1c2e07bd  claude-code  running  81234      7     412 MiB  2h 14m  ~/code/api
-5d02b7719ae4  └ codex      running  81990      2     198 MiB     12m  ~/code/api
-```
+<p align="center">
+  <img src="assets/hero.svg" width="100%" alt="The output of mosaic agents list: Claude Code with 7 processes and 412 MiB, a Codex agent that it started listed below it, and one process that OpenCode left behind">
+</p>
 
-**v0.0.1 only observes.** It never limits, suspends or ends a process. Limits, scheduling and hibernation are
-planned in that order, and [ROADMAP.md](ROADMAP.md) says what has to be proven before each one ships.
+MOSAIC finds the coding agents on your machine and shows how much memory and CPU each one uses. A task manager shows
+forty processes. MOSAIC shows which agent they belong to, and which of them an agent left behind an hour ago.
+
+It works with Claude Code, OpenAI Codex and OpenCode, and with any other agent that you
+[name in the configuration](docs/user/configuration.md). It is one small program for Linux and Windows.
+
+## What you get
+
+- **One line per agent.** Compilers, language servers and tool servers count for the agent that started them. An agent
+  that another agent started is listed below it.
+- **Leftovers.** Processes that outlive their agent stay in the list until they are gone.
+- **Honest numbers.** Every value names how it was measured. What was not measured is a dash, never a zero.
+- **History.** A background daemon records every agent, with limits for age and size.
+- **Disk space.** See how much the transcripts and caches of each kind of agent take.
+- **Made for scripts.** Every result is also available as `--json`, with documented keys and exit codes.
+- **Private.** No account, no telemetry, no network connection. Command lines, environment variables and prompts are
+  never stored.
+- **Open.** The source code is licensed under Apache 2.0.
 
 ## Install
 
-Download the program for your system from the
-[releases](https://github.com/bernardofernandezz/mosaic/releases), or install it with
-[Go](https://go.dev/dl/) 1.26 or newer:
+MOSAIC runs on Linux, WSL2 and Windows on x86-64. It needs no root and no Administrator rights.
+
+### Program
+
+Download the file for your system from the [releases](https://github.com/bernardofernandezz/mosaic/releases):
+
+| Platform | File |
+| --- | --- |
+| Linux, WSL2 | `mosaic-<version>-linux-amd64` |
+| Windows | `mosaic-<version>-windows-amd64.exe` |
+
+Rename it to `mosaic`, or `mosaic.exe` on Windows, and put it into a directory of your `PATH`. On Linux, also make it
+executable with `chmod +x mosaic`.
+
+### With Go
+
+This needs [Go](https://go.dev/dl/) 1.26 or newer:
 
 ```sh
 go install github.com/bernardofernandezz/mosaic/cmd/mosaic@latest
 ```
 
-Releases are built for x86-64. On other processors, install it with Go. It compiles for ARM64, but nobody has
-tested it there.
+### First run
 
-## Use
+Start an agent as you always do. Then look at it:
 
 ```sh
 mosaic discover              # find agents now, without a daemon
 mosaic doctor                # what this machine supports, and what is wrong
+```
 
-mosaic daemon start          # record in the background
-mosaic agents list           # running agents, and processes that agents left behind
+To record in the background, start the daemon:
+
+```sh
+mosaic daemon start
+mosaic agents list           # running agents and leftovers
 mosaic agents inspect 3f9a   # one agent in detail
 mosaic monitor               # live view
-mosaic daemon stop
+mosaic daemon stop           # agents are not affected
 ```
 
-Every command that prints a result accepts `--json`.
+Everything works without a configuration file.
 
-The daemon does not start by itself after a logout or a restart. You can put `mosaic daemon start` into the
-profile of your shell: if the daemon runs already, the command only says so.
+## "Wait, will it kill my agents?"
 
-## What it recognises
+No. v0.0.1 only observes. It never limits, suspends or ends a process of an agent.
 
-Claude Code, OpenAI Codex and OpenCode work without configuration. Anything else is a few lines in the
-configuration file:
-
-```toml
-[[agents]]
-name = "aider"
-programs = ["aider"]
-```
-
-## Platforms
-
-| | Linux | WSL2 | Windows |
-| --- | --- | --- | --- |
-| Agents, processes, memory, CPU | yes | yes | yes |
-| Proportional memory (PSS), project directory, pressure averages | yes | yes, for the virtual machine | no |
-| CPU of short-lived children | yes | yes | no |
-| Agents on the other side of WSL | – | no | no |
-
-`mosaic doctor` shows the exact answer for your machine, including what the system could do and MOSAIC does not
-use yet. macOS is not supported.
+We built MOSAIC because it is easy to start five agents at once, and hard to see what they do to the machine. Limits,
+scheduling and hibernation are planned, in that order. The [roadmap](docs/roadmap.md) says what has to be proven before
+each one ships. An agent is your work, so nothing will ever touch it without your consent.
 
 ## Documentation
 
-| Read | For |
-| --- | --- |
-| [PROJECT.md](PROJECT.md) | The problem, the scope and the vocabulary |
-| [DESIGN.md](DESIGN.md) | Commands, JSON and exit codes, configuration |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | How it works, how numbers are obtained, known limitations |
-| [LIFECYCLE.md](LIFECYCLE.md) | The states of an agent |
-| [SECURITY.md](SECURITY.md) | Access, stored data, threat model |
-| [ROADMAP.md](ROADMAP.md) | What comes next |
-| [BENCHMARKS.md](BENCHMARKS.md) | Method and results |
-| [docs/RESEARCH.md](docs/RESEARCH.md), [docs/adr](docs/adr) | Evidence and decisions |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Building, testing, contributing |
+- [Commands, and what scripts can rely on](docs/user/cli.md)
+- [Configuration, and how to add your own agent](docs/user/configuration.md)
+- [Platforms, and known limitations](docs/user/platforms.md)
+- [Security and privacy](SECURITY.md)
+- [What observing costs](benchmarks/README.md)
+
+[All docs](docs/README.md) has the full list.
+
+## Contributing
+
+Bug reports, fixes and new integrations are welcome. Larger features need an issue first.
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request. Coding agents follow [AGENTS.md](AGENTS.md).
+- Build from source with the [development runbook](docs/operations/development.md). The
+  [architecture overview](docs/internals/01_architecture.md) explains how it works.
+- Report security problems [privately](SECURITY.md#reporting-a-vulnerability).
 
 ## License
 

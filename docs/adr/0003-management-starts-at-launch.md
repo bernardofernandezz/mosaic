@@ -1,11 +1,11 @@
 # 0003. Limits only for agents that MOSAIC started
 
-Accepted, 2026-12-28. Implemented in v0.2.0.
+Accepted, 2026-12-28. Takes effect with v0.2.0.
 
 ## Context
 
-The brief describes discovering agents and applying resource controls to them. For a process that is
-already running, neither system supports that properly.
+The obvious design finds running agents and applies limits to them. For a process that is already
+running, neither system supports that properly.
 
 - Linux: moving a process to another cgroup leaves its memory charged to the old one. The new limit does
   not see it. The kernel discourages moving processes for this purpose, and systemd forbids writing to

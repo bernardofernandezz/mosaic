@@ -6,7 +6,8 @@ import (
 	"time"
 )
 
-// Phase is where a run stands. LIFECYCLE.md describes the phases that later versions add.
+// Phase is where a run stands. docs/internals/04_workload-lifecycle.md has the phases that later
+// versions add.
 type Phase string
 
 // The phases that this version can observe.
@@ -22,14 +23,14 @@ type Outcome string
 // not tell strangers the exit code.
 const OutcomeUnknown Outcome = "unknown"
 
-// changes lists every change of phase that is allowed. Exited is final.
-var changes = map[Phase][]Phase{
+// transitions lists every change of phase that is allowed. Exited is final.
+var transitions = map[Phase][]Phase{
 	"":           {PhaseRunning},
 	PhaseRunning: {PhaseExited},
 }
 
 func (a *Agent) enter(next Phase) error {
-	if !slices.Contains(changes[a.Phase], next) {
+	if !slices.Contains(transitions[a.Phase], next) {
 		return fmt.Errorf("agent %s cannot change from %q to %q", a.ID, a.Phase, next)
 	}
 	a.Phase = next

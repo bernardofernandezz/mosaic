@@ -9,6 +9,7 @@ import (
 	"strings"
 	"syscall"
 
+	"github.com/bernardofernandezz/mosaic/internal/agent"
 	"github.com/bernardofernandezz/mosaic/internal/config"
 	"github.com/bernardofernandezz/mosaic/internal/platform"
 )
@@ -61,6 +62,14 @@ func launchService(program string, args []string, logPath string, paths config.P
 // environment returns the variables that decide where files are. A service does not inherit them.
 func environment(paths config.Paths) []string {
 	var list []string
+	// The integrations know which variables move the data of their provider.
+	agent.BuiltIn(func(name string) string {
+		value := os.Getenv(name)
+		if value != "" {
+			list = append(list, name+"="+value)
+		}
+		return value
+	})
 	for _, entry := range os.Environ() {
 		name, _, _ := strings.Cut(entry, "=")
 		switch {

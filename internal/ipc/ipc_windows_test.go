@@ -1,6 +1,7 @@
 package ipc
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -35,9 +36,14 @@ func TestPipePermissions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	sddl := descriptor.String()
-	if !strings.HasPrefix(sddl, "O:"+user) || strings.Count(sddl, "(A;") != 1 || !strings.Contains(sddl, ";;;"+user+")") {
-		t.Errorf("permissions of the pipe: %s", strings.ReplaceAll(sddl, user, "<user>"))
+	// Windows writes some users as two letters, such as LA for the built-in administrator. The
+	// expected text goes through the same conversion.
+	want, err := windows.SecurityDescriptorFromString(fmt.Sprintf("O:%sD:P(A;;0x12019f;;;%s)", user, user))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := descriptor.String(); got != want.String() {
+		t.Errorf("permissions of the pipe: %s", strings.ReplaceAll(got, user, "<user>"))
 	}
 	// Somebody else can take the name of the pipe first. The client must notice.
 	if err := checkOwner(conn, user); err != nil {
