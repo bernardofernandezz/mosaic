@@ -128,4 +128,5 @@ If the root process exits and other processes of the run are alive, the run is `
 process count above zero, until they are gone. This memory is easy to miss, because nothing on screen owns it. MOSAIC
 can name its agent only because [ownership is remembered](#ownership).
 
-v0.0.1 only reports leftovers. Ending them will need an explicit command from the user.
+v0.0.1 only reports leftovers. Ending them will need an explicit command from the user, and an agent that MOSAIC started
+(v0.0.5).

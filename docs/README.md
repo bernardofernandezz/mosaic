@@ -14,7 +14,7 @@
 - [Development](operations/development.md): set up, run, test, and recipes for common changes
 - [Release](operations/release.md): from the changelog to the published programs
 - [Decision records](adr/README.md): why it is built this way
-- [Roadmap](roadmap.md): scope, versions and their exit criteria, risks
+- [Roadmap](roadmap.md): scope, what each version brings and has to prove, open questions, risks
 
 ### Internals, in reading order
 

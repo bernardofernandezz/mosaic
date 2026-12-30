@@ -32,11 +32,12 @@ December 2026.
 
 | | Claude Code | OpenAI Codex | OpenCode |
 | --- | --- | --- | --- |
-| Process | native `claude` | native `codex`. The npm launcher is a Node parent on Windows and replaces itself on Linux (**measured**, Node 24) | native `opencode`. Version 2 adds a background server, `opencode serve --service` (**measured**) |
+| Process | native `claude`. Background sessions run below a supervisor | native `codex`. The npm launcher is a Node parent on Windows and replaces itself on Linux (**measured**, Node 24). Can use a background server | native `opencode`. Version 2 adds a background server, `opencode serve --service` (**measured**) |
 | Events | command hooks: `SessionStart`, `Stop`, `Notification`, `SessionEnd`, … | the same hook model, and App Server notifications | V2 plugin event stream |
-| Turn state | `Stop`, `idle_prompt` | `thread/status/changed` with `activeFlags` | `session.status`, `session.execution.*` |
+| Turn state | `Stop`, `idle_prompt`, or `claude agents --json` | `thread/status/changed` with `activeFlags` | `session.status`, `session.execution.*`, or `GET /api/session/active` |
 | Resume | `claude --resume <id>` | `thread/resume` | server-side sessions |
-| Native unload | none | a thread unloads 60 s after its last subscriber left | not found |
+| Asking for a stored session | background sessions only: `claude agents --json --all` | `thread/read`, without loading it | `GET /api/session/{sessionID}` |
+| Native unload | background sessions only: `claude stop`. The supervisor can also end a finished one that nobody opened for an hour | a thread unloads 60 s after its last subscriber left | not found |
 | Storage format | documented as internal and unstable | JSONL, undocumented schema | internal |
 
 ### Recognising an agent
@@ -82,21 +83,49 @@ The process lists and numbers of MOSAIC were compared with `/proc` and `Win32_Pr
 This is the ground for v0.0.2.
 
 - **A stopped turn is not an idle session.** The `Stop` payload of Claude Code includes `background_tasks` and
-  `session_crons`, so a consumer can tell "done" from "waiting to be woken".
+  `session_crons`, so a consumer can tell "done" from "waiting to be woken". The one of Codex says nothing about
+  background work.
+- **Not every turn ends with `Stop`.** In Claude Code an interrupted turn fires `Interrupt`, and an API error fires
+  `StopFailure`. A consumer that knows only `Stop` believes that these agents still work.
+- **A hook payload is private.** It has the last answer of the model, and other events have the prompt or the command.
+- **`claude agents --json` needs no hook.** Claude Code calls it the supported way to read its state from outside. It
+  prints the PID, the session ID, `busy`, `waiting` or `idle`, and what a waiting session waits for. Each call starts a
+  program: 142 ms, 77 ms of CPU and 108 MiB (**measured**, 2.1.358 on WSL2, median of five).
+- **The provider can install a hook.** Claude Code, Codex and OpenCode 2 each have a command that adds and removes a
+  plugin, also from a GitHub repository. So no file of a provider has to be edited.
 - `SessionStart` of Claude Code accepts only `command` and `mcp_tool` hooks. An integration over HTTP alone would
   miss it.
-- Codex runs a hook only after the user reviewed and trusted it.
+- Codex runs a hook only after the user reviewed and trusted it. A changed hook has to be reviewed again.
 - Resuming can cost money. A resumed Claude Code session reports `context_tokens`, `prompt_cache_likely_expired` and
   `estimated_cache_write_usd`.
-- Background commands and subagents that were running do not survive a resume.
+- Background commands and subagents that were running do not survive a resume. Only a background session that its
+  supervisor restarts takes them along.
 - OpenCode V1 plugins do not run in V2. npm serves 1.19.6 as `latest`, the latest release on GitHub is 2.7.0, and both
   lines are in use.
 - Node on Windows connects to named pipes only. A TypeScript plugin could not reach a daemon on `AF_UNIX`.
 
+### Work outside of the window
+
+All three can run an agent in a process that is no child of the window on the screen. What is started in it does not
+belong to the window, so a limit on the window does not reach it. This matters from v0.0.3 on.
+
+| | What is shared | How to do without it |
+| --- | --- | --- |
+| Claude Code | A supervisor runs the background sessions, each in a process of its own. It starts with the first of them | Only by switching background sessions off: `CLAUDE_CODE_DISABLE_AGENT_VIEW` |
+| Codex | One background server for the windows of a user | `codex --no-daemon` |
+| OpenCode 2 | One background server for the windows of a user | `opencode --standalone` |
+
+Where these processes end up when the first window was started inside limits is not measured yet.
+
 ## Sources
 
-- Claude Code: [hooks](https://code.claude.com/docs/en/hooks), [sessions](https://code.claude.com/docs/en/sessions)
+- Claude Code: [hooks](https://code.claude.com/docs/en/hooks), [sessions](https://code.claude.com/docs/en/sessions),
+  [background sessions](https://code.claude.com/docs/en/agent-view),
+  [plugins](https://code.claude.com/docs/en/discover-plugins)
 - Codex: [App Server](https://developers.openai.com/codex/app-server),
-  [hooks](https://developers.openai.com/codex/hooks)
-- OpenCode: the documentation in its [repository](https://github.com/anomalyco/opencode)
+  [hooks](https://developers.openai.com/codex/hooks), [plugins](https://developers.openai.com/codex/plugins/build),
+  [command line](https://developers.openai.com/codex/cli/reference)
+- OpenCode: the documentation in its [repository](https://github.com/anomalyco/opencode),
+  [command line](https://opencode.ai/docs/cli), [server](https://opencode.ai/docs/server),
+  [plugins](https://opencode.ai/docs/plugins)
 - Node: [paths for local connections](https://nodejs.org/api/net.html#identifying-paths-for-ipc-connections)

@@ -30,7 +30,9 @@ process outside its target ([AGENTS.md](../../AGENTS.md#hard-rules)). The design
 
 **Open: how is consent proven?** An agent runs as the same user, so it can call
 [every endpoint of the daemon](09_security.md#the-boundary-is-the-user-account). A request alone does not show that a
-person agreed. This needs an answer before the first endpoint that changes an agent.
+person agreed. This needs an answer before the first endpoint that changes an agent. The candidate: the system names the
+process at the other end of the connection (`SO_PEERCRED`, `GetNamedPipeClientProcessId`), and a request from inside an
+agent is refused. That stops an agent that helps itself. It is no protection against a program that hides.
 
 ## How a policy decides
 
@@ -60,7 +62,13 @@ limit that a machine cannot provide is refused with the reason, never replaced b
 - **Moving a process to another cgroup does not move its memory.** Pages stay charged to the cgroup that first
   touched them, and the kernel discourages migration as a way to apply limits.
 - `cgroup.freeze` stops execution. It releases no memory.
-- `memory.reclaim` asks for reclaim, and may return `EAGAIN` or reclaim too much.
+- `memory.reclaim` asks for reclaim, and may return `EAGAIN` or reclaim too much. MOSAIC may write to it only in a group
+  that it created itself, below a scope with `Delegate=yes`. So this has to be decided when the scope is created.
+- **One killed process can end the whole agent.** After an OOM kill systemd stops the rest of the scope, unless
+  `OOMPolicy=continue` is set or the scope is delegated. `stop` is the default (**measured**, systemd 259).
+- **A scope does not know how its agent ended.** systemd keeps no exit code for it. Who started the agent has to wait
+  for it.
+- Freezing goes through systemd too: `systemctl --user freeze` and `thaw`.
 
 Who may write to which cgroup is in [resource observation](02_resource-observation.md#cgroups).
 
@@ -70,15 +78,25 @@ Who may write to which cgroup is in [resource observation](02_resource-observati
   Processes created through WMI do not join.
 - `JOB_OBJECT_LIMIT_JOB_MEMORY` limits **committed** memory. At the limit an allocation *fails*. The system neither
   throttles nor kills the process. Nothing corresponds to `memory.high`.
-- Memory that was allocated before the assignment is not examined.
+- Memory that was allocated before the assignment is not examined. `PROC_THREAD_ATTRIBUTE_JOB_LIST` creates a process
+  inside its job, so there is no moment before.
+- **A job can only be changed by a program that has it open,** and only one with a name can be opened again.
+- A job also counts the processor time of processes that have ended.
+- A job can report that a limit was crossed, without enforcing it: `JobHighMemoryLimit`.
 - `KILL_ON_JOB_CLOSE` ends every process when the last handle closes. A daemon that held such a job and crashed would
   take its agents with it.
 - No documented function suspends a whole job, so MOSAIC reports freezing as unsupported.
+- `EmptyWorkingSet` moves memory out and needs `PROCESS_SET_QUOTA`. The [hard rules](../../AGENTS.md#hard-rules) allow
+  `PROCESS_QUERY_LIMITED_INFORMATION` only.
 
 ## Sources
 
 - Kernel: [cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html)
+- systemd: [scopes](https://www.freedesktop.org/software/systemd/man/latest/systemd.scope.html),
+  [delegation](https://systemd.io/CGROUP_DELEGATION/)
 - Windows: [Job objects](https://learn.microsoft.com/windows/win32/procthread/job-objects),
-  [nested jobs](https://learn.microsoft.com/windows/win32/procthread/nested-jobs)
+  [nested jobs](https://learn.microsoft.com/windows/win32/procthread/nested-jobs),
+  [job notifications](https://learn.microsoft.com/windows/win32/api/winnt/ns-winnt-jobobject_notification_limit_information_2),
+  [EmptyWorkingSet](https://learn.microsoft.com/windows/win32/api/psapi/nf-psapi-emptyworkingset)
 - The source code of [T3 Code](https://github.com/pingdotgg/t3code), which runs every agent in a systemd scope: soft
   limits without swap, machine pressure, and anti-cheat software
