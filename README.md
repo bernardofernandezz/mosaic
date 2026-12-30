@@ -39,9 +39,7 @@ It works with Claude Code, OpenAI Codex and OpenCode, and with any other agent t
 
 ## Install
 
-MOSAIC runs on Linux, WSL2 and Windows, on x86-64 and ARM64. It needs no root and no Administrator rights.
-
-### Script
+MOSAIC runs on Linux, WSL2 and Windows. It needs no root and no Administrator rights.
 
 On Linux and WSL2:
 
@@ -55,34 +53,9 @@ On Windows, in PowerShell:
 irm https://raw.githubusercontent.com/bernardofernandezz/mosaic/main/scripts/install.ps1 | iex
 ```
 
-The script downloads the latest release, checks its checksum and installs it for your user only: into `~/.local/bin`, or
-into `%LOCALAPPDATA%\Programs\mosaic`, which it adds to your `PATH`. Run it again to update. To read it first, open
-[install.sh](scripts/install.sh) or [install.ps1](scripts/install.ps1). The top of each one says how to choose a version
-or another directory.
-
-### By hand
-
-Download the file for your system from the [releases](https://github.com/bernardofernandezz/mosaic/releases):
-
-| Platform | File |
-| --- | --- |
-| Linux, WSL2 | `mosaic-<version>-linux-amd64` |
-| Linux on ARM64 | `mosaic-<version>-linux-arm64` |
-| Windows | `mosaic-<version>-windows-amd64.exe` |
-| Windows on ARM64 | `mosaic-<version>-windows-arm64.exe` |
-
-v0.0.1 has no files for ARM64. They come with the next release.
-
-Rename it to `mosaic`, or `mosaic.exe` on Windows, and put it into a directory of your `PATH`. On Linux, also make it
-executable with `chmod +x mosaic`.
-
-### With Go
-
-This needs [Go](https://go.dev/dl/) 1.26 or newer:
-
-```sh
-go install github.com/bernardofernandezz/mosaic/cmd/mosaic@latest
-```
+The script ([Linux](scripts/install.sh), [Windows](scripts/install.ps1)) downloads the latest release, checks its
+checksum and installs it for your user only. Run it again to update. [Install](docs/user/install.md) says where the
+program goes, how to get it by hand or with Go, and how to remove it.
 
 ### First run
 
@@ -115,7 +88,9 @@ each one ships. An agent is your work, so nothing will ever touch it without you
 
 ## Documentation
 
-- [Commands, and what scripts can rely on](docs/user/cli.md)
+- [User guide: how it works, and what to expect](docs/user/README.md)
+- [Install, update and remove](docs/user/install.md)
+- [Commands](docs/user/cli.md), and [what scripts can rely on](docs/user/scripts.md)
 - [Configuration, and how to add your own agent](docs/user/configuration.md)
 - [Platforms, and known limitations](docs/user/platforms.md)
 - [Security and privacy](SECURITY.md)
@@ -128,7 +103,7 @@ each one ships. An agent is your work, so nothing will ever touch it without you
 Bug reports, fixes and new integrations are welcome. Larger features need an issue first.
 
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request. Coding agents follow [AGENTS.md](AGENTS.md).
-- Build from source with the [development runbook](docs/operations/development.md). The
+- Build from source with the [development runbook](docs/operations/00_development.md). The
   [architecture overview](docs/internals/01_architecture.md) explains how it works.
 - Report security problems [privately](SECURITY.md#reporting-a-vulnerability).
 

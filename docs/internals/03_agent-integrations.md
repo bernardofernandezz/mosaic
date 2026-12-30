@@ -2,7 +2,7 @@
 
 An integration is data: a name, the names of its programs, and the directories of its provider. Adding one needs no
 code, and users can add their own in the [configuration](../user/configuration.md#your-own-agents). The steps for a
-built-in one are in [Development](../operations/development.md#recipes).
+built-in one are in [Development](../operations/00_development.md#recipes).
 
 What MOSAIC may do with an agent depends on its [level](04_workload-lifecycle.md#level-of-a-run). In v0.0.1 every
 agent is `observable`: found, measured, never modified.

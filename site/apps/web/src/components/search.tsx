@@ -18,7 +18,8 @@ import { NextFramework } from "./provider";
 
 // What the dialog offers before the first letter.
 const first = Object.entries({
-  "Install and first run": "/docs/user/install",
+  "How MOSAIC works, and a quickstart": "/docs/user",
+  "Install, update and remove": "/docs/user/install",
   "What each command does": "/docs/user/cli",
   "Settings and your own agents": "/docs/user/configuration",
   "What works on Linux, WSL2 and Windows": "/docs/user/platforms",

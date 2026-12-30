@@ -4,7 +4,7 @@ Three ways to ask the same daemon. The rules of MOSAIC are in `internal/agent` a
 asks, formats and prints. The live view is `mosaic monitor`. It draws the table of agents again and again, and is not a
 program of its own.
 
-What each command does, and what scripts can rely on, is in [Commands](../user/cli.md).
+What each command does is in [Commands](../user/cli.md). What scripts can rely on is in [Scripts](../user/scripts.md).
 
 ## Local API
 

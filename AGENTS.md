@@ -488,8 +488,11 @@ that are difficult to infer from source code.
         [README.md](README.md) if it is about first use
     -   a finished or new plan item: [docs/roadmap.md](docs/roadmap.md)
 -   Each fact has one home. Link to it instead of repeating it. A new
-    document goes into the folder of its reader and into
-    [docs/README.md](docs/README.md).
+    document goes into the folder of its reader: `docs/user` for tasks,
+    `docs/operations` for runbooks, `docs/internals` for decisions and
+    traps. A test fails until its index lists it. That is
+    [docs/user/README.md](docs/user/README.md) for a user page and
+    [docs/README.md](docs/README.md) for the others.
 -   Write in plain, short sentences. Numbers come from a run that
     somebody can repeat.
 
@@ -540,7 +543,10 @@ document before changing code in that area.
 | [`09_security.md`](docs/internals/09_security.md) | Threat boundaries, permissions, secrets, and local API exposure |
 | [`10_testing.md`](docs/internals/10_testing.md) | Test strategy, fixtures, platform-dependent integration tests, and failure cases |
 | [`11_performance.md`](docs/internals/11_performance.md) | Resource budgets, collector overhead, bounded work, and benchmarks |
-| [`12_operations.md`](docs/internals/12_operations.md) | Development setup, diagnostics, recovery, and maintainer runbooks |
+
+Runbooks for setup, the website, and a release are in
+[`docs/operations`](docs/operations). To diagnose or recover a daemon,
+read [Troubleshooting](docs/user/troubleshooting.md).
 
 A document can describe a subsystem that does not exist yet. It then says
 so at the top and names the version that brings it. Add a document only
@@ -560,7 +566,7 @@ file. What differs between systems is in `_linux.go` and `_windows.go`
 files with the same function names. What the tests of a package share is
 in `harness_test.go`. To add an integration, a command, a capability, or
 a migration, follow the
-[recipes](docs/operations/development.md#recipes).
+[recipes](docs/operations/00_development.md#recipes).
 
 A likely separation of responsibilities is:
 

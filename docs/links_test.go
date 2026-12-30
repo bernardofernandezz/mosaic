@@ -1,4 +1,4 @@
-// Package docs has no code. Its test keeps the links between the documents alive.
+// Package docs has no code. Its tests keep the links between the documents alive, and the indexes complete.
 package docs
 
 import (
@@ -57,6 +57,34 @@ func TestLinks(t *testing.T) {
 	}
 	if links == 0 {
 		t.Error("no link was found, so this test proves nothing")
+	}
+}
+
+// Nobody finds a page that its index does not list. The website also makes its menu from the one of the user guide.
+func TestEveryPageIsInItsIndex(t *testing.T) {
+	for pages, index := range map[string]string{
+		"user/*.md":       "user/README.md",
+		"operations/*.md": "README.md",
+		"internals/*.md":  "README.md",
+		"adr/*.md":        "adr/README.md",
+	} {
+		paths, err := filepath.Glob(pages)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(paths) == 0 {
+			t.Errorf("%s matches no page, so this test proves nothing", pages)
+		}
+		document := read(t, index)
+		for _, path := range paths {
+			page, err := filepath.Rel(filepath.Dir(index), path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if path != filepath.FromSlash(index) && !strings.Contains(document, "]("+filepath.ToSlash(page)+")") {
+				t.Errorf("%s does not list %s", index, path)
+			}
+		}
 	}
 }
 

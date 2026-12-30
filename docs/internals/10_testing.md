@@ -1,7 +1,7 @@
 # Testing
 
 The rules are in [AGENTS.md](../../AGENTS.md#testing) and the commands in
-[Development](../operations/development.md). This page says what each layer protects, and what makes a test unreliable
+[Development](../operations/00_development.md). This page says what each layer protects, and what makes a test unreliable
 here.
 
 ## Layers
@@ -13,7 +13,7 @@ here.
 | Tests on temporary databases | `internal/storage` | Retention, size limit, damage, newer schema, crash |
 | End to end with stand-in agents | `internal/cli` | Every command, the life and death of the daemon, exit codes, the JSON contract |
 | Install scripts against a local server | `scripts` | What they refuse, and that a program is replaced whole or not at all |
-| Tests of the documents | `docs`, and next to the code they describe | Links, and that every command, capability and default is documented |
+| Tests of the documents | `docs`, and next to the code they describe | Links, complete indexes, and that every command, capability and default is documented |
 
 Test a rule in the lowest layer that can fail. No real system reuses a PID on request. On an invented table it takes
 one line.

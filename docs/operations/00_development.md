@@ -35,10 +35,10 @@ versions.
 | Test | The tests pass natively on Linux and Windows, each on x86-64 and ARM64. With the race detector, except on Windows ARM64, where Go has none |
 | Package | The files of a release can be built. They stay with the run for 7 days, as the artifact `dist` |
 | Install | The install scripts install these files on each system and processor, and the programs start there |
-| Website | The website builds, and no document links to a page that does not exist |
+| Website | The [website](01_website.md) builds, and no document links to a page that does not exist |
 | Check | All of the above passed. Branch protection needs only this one |
 
-A [release](release.md) runs the same jobs and publishes what Package built.
+A [release](02_release.md) runs the same jobs and publishes what Package built.
 
 What else looks at the repository:
 
@@ -58,6 +58,10 @@ export MOSAIC_HOME=$(mktemp -d)
 go run ./cmd/mosaic daemon run       # in the foreground, with the log on the terminal
 ```
 
+`MOSAIC_HOME` separates the state, the configuration, the locks, the socket or pipe, and the name of the systemd unit.
+So a build can run next to the daemon that you use every day. Both look at the same machine and find the same agents.
+Take the short directory of `mktemp -d`, because on Linux the path of a socket is limited to 107 bytes.
+
 Use the other commands in a second terminal with the same `MOSAIC_HOME`. On Linux you can also ask the daemon
 directly:
 
@@ -68,31 +72,6 @@ curl --unix-socket "$MOSAIC_HOME/daemon.sock" http://mosaic/v1/status
 If you work with a coding agent, that agent is in the results. That is correct.
 
 Where a new test belongs, and what makes one unreliable here, is in [Testing](../internals/10_testing.md).
-
-## Website
-
-`site` is the landing page and these documents as a website. It is the only part that needs Node and
-[Bun](https://bun.sh). `make check` does not cover it, CI does.
-
-```sh
-cd site
-bun install
-bun run dev      # http://localhost:3001
-bun run build    # plain files in site/apps/web/out, for any static host
-```
-
-The site has no text of its own under `/docs`. It reads the Markdown files in `docs`, and three from outside: the part of
-`README.md` from "Install" up to "Documentation", `SECURITY.md`, and `benchmarks/README.md`. A link to any other file
-leads to GitHub. A link to a page that does not exist fails the build. The menu and the list of files are in
-`site/apps/web/src/lib/source.ts`.
-
-[pages.yml](../../.github/workflows/pages.yml) publishes it at <https://bernardofernandezz.github.io/mosaic/> when one of
-these files changes on `main`. It sets two variables, which another host needs as well:
-
-- `SITE_URL` is the public address without a path, such as `https://bernardofernandezz.github.io`. Without it, link
-  previews in chats and on social media point to `localhost` and show no picture.
-- `NEXT_PUBLIC_BASE_PATH` is the path, here `/mosaic`. At the root of a host it is not needed. A link in the site needs
-  the `Link` of Next.js, which adds the path. A plain `a` element does not, and breaks there.
 
 ## Recipes
 
