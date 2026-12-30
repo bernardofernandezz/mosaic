@@ -1,6 +1,6 @@
 # Checkpointing
 
-**Nothing on this page is built.** Checkpoints arrive with [v0.4.0](../roadmap.md#v040-hibernate-and-restore), and no
+**Nothing on this page is built.** Checkpoints arrive with [v0.0.5](../roadmap.md#v005-hibernate-and-restore), and no
 integration declares `checkpoint` or `resume` today. The decisions are here because earlier versions must not make them
 impossible.
 

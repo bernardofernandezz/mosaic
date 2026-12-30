@@ -1,7 +1,7 @@
 # Policy and safety
 
 **v0.0.1 has no policy and changes no agent.** This page says what has to be true before that changes, and what the
-systems really do when it does. Limits arrive with v0.2.0 and decisions with v0.3.0 ([roadmap](../roadmap.md)).
+systems really do when it does. Limits arrive with v0.0.3 and decisions with v0.0.4 ([roadmap](../roadmap.md)).
 
 ## Three kinds of operation
 

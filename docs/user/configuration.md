@@ -36,7 +36,7 @@ that is the name of the script. `mosaic discover` shows at once whether it works
 | --- | --- |
 | `MOSAIC_HOME` | One directory for state and configuration. Use it for tests and for a second instance. Keep it short, because Linux limits the path of a socket to 107 bytes |
 | `XDG_STATE_HOME`, `XDG_CONFIG_HOME` | Linux only. They move the two directories below |
-| `CLAUDE_CONFIG_DIR`, `CODEX_HOME` | Where these agents keep their data, if you moved it. `mosaic storage status` measures it |
+| `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `XDG_DATA_HOME` | Where Claude Code, Codex and OpenCode keep their data, if you moved it. `mosaic storage status` measures it |
 
 ## Files
 

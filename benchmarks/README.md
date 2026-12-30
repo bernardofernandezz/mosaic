@@ -23,8 +23,8 @@ turns, so that whatever else happens on the machine affects them equally.
 | --- | --- | --- |
 | `baseline` | Agents without any control | v0.0.1 |
 | `observed` | The same agents with the MOSAIC daemon watching them | v0.0.1 |
-| `limited` | System limits without decisions | v0.2.0 |
-| `managed` | MOSAIC limits and lifecycle | v0.2.0 |
+| `limited` | System limits without decisions | v0.0.3 |
+| `managed` | MOSAIC limits and lifecycle | v0.0.3 |
 
 Asking for a mode that does not exist is an error. It never falls back to another one.
 
@@ -40,9 +40,9 @@ Asking for a mode that does not exist is an error. It never falls back to anothe
 | Task completion rate | Agents that finished their schedule, divided by agents started | v0.0.1 |
 | Daemon overhead | Memory and CPU of the daemon, and the time one scan takes | v0.0.1 |
 | Storage overhead | Size of the database after the run | v0.0.1 |
-| OOM events | `memory.events` of the managed groups | v0.2.0 |
-| Resume latency | From the resume command to the confirmation of the provider | v0.4.0 |
-| Long-term accumulation | An eight-hour run, processes and memory left at the end | v0.3.0 |
+| OOM events | `memory.events` of the managed groups | v0.0.3 |
+| Resume latency | From the resume command to the confirmation of the provider | v0.0.5 |
+| Long-term accumulation | An eight-hour run, processes and memory left at the end | v0.0.4 |
 
 ## Rules for a published number
 
@@ -76,7 +76,7 @@ about 100 on WSL2 and 16 of about 325 on Windows.
 **On Windows most CPU time of short-lived children is missed.** In this workload the children live for less
 than a second, and scans are 5 seconds apart. MOSAIC saw 99% of the CPU time on WSL2 and 15% on
 Windows, which does not add the time of a finished child to its parent. The command line calls the Windows
-number a lower bound. A job would count everything, and that needs a managed start (v0.2.0).
+number a lower bound. A job would count everything, and that needs a managed start (v0.0.3).
 
 These runs are short, so they say nothing about long-term accumulation. Real agents were also running on the
 WSL2 side. The daemon measured them too, so its cost there includes them. Memory cannot be compared between the
