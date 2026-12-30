@@ -86,12 +86,13 @@ The site has no text of its own under `/docs`. It reads the Markdown files in `d
 leads to GitHub. A link to a page that does not exist fails the build. The menu and the list of files are in
 `site/apps/web/src/lib/source.ts`.
 
-[pages.yml](../../.github/workflows/pages.yml) publishes it at <https://bernardofernandezz.github.io/mosaic/> when `site`
-or `docs` changes on `main`. GitHub Pages serves it below `/mosaic`, so the build gets `NEXT_PUBLIC_BASE_PATH=/mosaic`.
-A link in the site needs the `Link` of Next.js, which adds that path. A plain `a` element does not, and breaks there.
+[pages.yml](../../.github/workflows/pages.yml) publishes it at <https://bernardofernandezz.github.io/mosaic/> when one of
+these files changes on `main`. It sets two variables, which another host needs as well:
 
-Set `SITE_URL` to the public address when you build for a host. Without it, link previews in chats and on social media
-point to `localhost` and show no picture.
+- `SITE_URL` is the public address without a path, such as `https://bernardofernandezz.github.io`. Without it, link
+  previews in chats and on social media point to `localhost` and show no picture.
+- `NEXT_PUBLIC_BASE_PATH` is the path, here `/mosaic`. At the root of a host it is not needed. A link in the site needs the
+  `Link` of Next.js, which adds the path. A plain `a` element does not, and breaks there.
 
 ## Recipes
 

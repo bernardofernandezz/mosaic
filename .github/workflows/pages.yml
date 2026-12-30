@@ -3,7 +3,8 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: [site/**, docs/**, .github/workflows/pages.yml]
+    # What the site is made of. The files outside of site and docs are in site/apps/web/src/lib/source.ts.
+    paths: [site/**, docs/**, README.md, SECURITY.md, benchmarks/README.md, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -39,6 +40,7 @@ jobs:
         run: bun install --frozen-lockfile && bun run build
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SITE_URL: ${{ steps.pages.outputs.origin }}
       - name: Upload the site
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
