@@ -51,7 +51,6 @@ December 2026.
   `npm exec server --key=…`, so taking `argv[0]` as a name can show and store a secret.
 - On Windows the Claude desktop app is also called `claude.exe`. The desktop app is a GUI program and the three
   command lines are console programs, which the PE header tells.
-
 - On Linux the desktop app of OpenCode is `/usr/bin/opencode`. Nothing in the process table tells it from the command
   line, so it is reported as an agent.
 
