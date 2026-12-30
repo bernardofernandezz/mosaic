@@ -11,8 +11,8 @@ export function PrivateAndScripts() {
           There is no account, no telemetry and no network client. MOSAIC runs as your user and answers only to you.
         </p>
         <p className={text}>
-          <B>Command lines, environment variables and prompts are never stored.</B> They can hold keys, so MOSAIC drops them once it
-          has recognised an agent.
+          <B>Command lines, environment variables and prompts are never stored.</B> They can hold keys, so MOSAIC reads a command
+          line only to recognise an agent.
         </p>
         <p className={text}>
           <TextLink href="/docs/user/security">What it reads and what it keeps</TextLink>
