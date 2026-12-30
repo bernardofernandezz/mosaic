@@ -36,7 +36,8 @@ const finalShapes: Record<Kind, CSSProperties> = {
   other: { background: "#111318", borderColor: "transparent" },
 };
 
-const pinnable = "(prefers-reduced-motion: no-preference) and (min-height: 700px)";
+// The variant "pinned" in global.css lays the scene out under the same condition.
+const pinnable = "(scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 700px)";
 
 function usePinned() {
   return useSyncExternalStore(
@@ -61,8 +62,8 @@ export function SortScene() {
   }, [pinned]);
 
   return (
-    <section ref={scene} id="agents" className="group/scene relative mt-24 data-pinned:h-[200vh]" data-pinned={pinned || undefined} aria-labelledby="sort">
-      <div className="top-0 overflow-clip group-data-pinned/scene:sticky group-data-pinned/scene:h-svh">
+    <section ref={scene} id="agents" className="relative mt-24 pinned:h-[200vh]" aria-labelledby="sort">
+      <div className="top-0 overflow-clip pinned:sticky pinned:h-svh">
         <div className={`${wrap} flex h-full flex-col gap-[22px] pt-[72px] tablet:gap-[clamp(28px,5vh,56px)] tablet:pt-[84px]`}>
           <Heading size="huge" id="sort">
             Forty processes.{" "}
@@ -79,7 +80,7 @@ export function SortScene() {
         {pinned && <Pane />}
       </div>
       {/* The navigation leads to the result, not to the shuffled start. */}
-      <span id="sorted" className="absolute top-0 group-data-pinned/scene:top-auto group-data-pinned/scene:bottom-[100svh]" />
+      <span id="sorted" className="absolute top-0 pinned:top-auto pinned:bottom-[100svh]" />
     </section>
   );
 }
@@ -127,7 +128,7 @@ function Row({ name, note, icon: Icon, kind, processes, pinned }: Group & { pinn
           <li
             key={i}
             data-kind={kind}
-            className="relative grid h-[27px] place-items-center font-mono text-[11px] leading-none font-medium group-data-pinned/scene:will-change-transform tablet:h-[clamp(30px,4.4vh,40px)] tablet:w-[92px] tablet:text-[12.5px] desktop:w-[101px]"
+            className="relative grid h-[27px] place-items-center font-mono text-[11px] leading-none font-medium pinned:will-change-transform tablet:h-[clamp(30px,4.4vh,40px)] tablet:w-[92px] tablet:text-[12.5px] desktop:w-[101px]"
             style={{ color: other ? "var(--color-faint)" : "#fff" }}
           >
             <i className={`absolute inset-x-2 inset-y-0 ${slant}`} style={finalShapes[kind]} />
