@@ -32,7 +32,7 @@ December 2026.
 
 | | Claude Code | OpenAI Codex | OpenCode |
 | --- | --- | --- | --- |
-| Process | native `claude` | native `codex`. The npm launcher is a Node parent on Windows | native `opencode` |
+| Process | native `claude` | native `codex`. The npm launcher is a Node parent on Windows and replaces itself on Linux (**measured**, Node 24) | native `opencode`. Version 2 adds a background server, `opencode serve --service` (**measured**) |
 | Events | command hooks: `SessionStart`, `Stop`, `Notification`, `SessionEnd`, … | the same hook model, and App Server notifications | V2 plugin event stream |
 | Turn state | `Stop`, `idle_prompt` | `thread/status/changed` with `activeFlags` | `session.status`, `session.execution.*` |
 | Resume | `claude --resume <id>` | `thread/resume` | server-side sessions |
@@ -51,8 +51,31 @@ December 2026.
   `npm exec server --key=…`, so taking `argv[0]` as a name can show and store a secret.
 - On Windows the Claude desktop app is also called `claude.exe`. The desktop app is a GUI program and the three
   command lines are console programs, which the PE header tells.
+- On Linux the desktop app of OpenCode is `/usr/bin/opencode`. Nothing in the process table tells it from the command
+  line, so it is reported as an agent.
 
 [ADR 0009](../adr/0009-discovery-by-program-name.md) has the rule that follows from this.
+
+### Tests with the real programs
+
+**Measured** on 2026-12-29, on WSL2 and Windows 11. Every program had an empty home and no account, and got no prompt.
+The process lists and numbers of MOSAIC were compared with `/proc` and `Win32_Process`.
+
+| Program | Ran on both systems | Child processes |
+| --- | --- | --- |
+| Codex 0.180.0 (npm) | sign-in screen, `app-server`, `sandbox` | the command in `codex sandbox`, and `git` |
+| OpenCode 1.19.6 (npm) | terminal interface, `serve` | a shell command, without a model |
+| OpenCode 2.7.0 (GitHub) | terminal interface, `serve` | its background server. A shell command on WSL2 only |
+| Claude Code 2.1.358 (npm) | first start screen | none without an account |
+
+- Each start was one agent of the right kind. On Windows the Node launcher of Codex and `codex.exe` were one agent.
+- Helpers were grouped and never reported as agents: `bwrap`, `codex-linux-sandbox`, `opencode-pty`, `git`, `conhost`.
+- `codex sandbox` left nothing behind when its first process was killed. OpenCode 1 left the running shell command, and
+  it was listed as a leftover on both systems.
+- `codex app-server daemon start` (WSL2) leaves two processes, the server and its updater. They are two agents.
+- The background server of OpenCode 2 outlives the window that started it and serves the other ones. It then continues
+  as a new run, whose parent is the run that ended.
+- Both lines of OpenCode keep their data in `$XDG_DATA_HOME/opencode` if that variable is set, on Windows too.
 
 ### Sessions and activity
 
@@ -66,7 +89,7 @@ This is the ground for v0.0.2.
 - Resuming can cost money. A resumed Claude Code session reports `context_tokens`, `prompt_cache_likely_expired` and
   `estimated_cache_write_usd`.
 - Background commands and subagents that were running do not survive a resume.
-- OpenCode V1 plugins do not run in V2. npm serves 1.19.6 as `latest`, the latest release on GitHub is 2.6.7, and both
+- OpenCode V1 plugins do not run in V2. npm serves 1.19.6 as `latest`, the latest release on GitHub is 2.7.0, and both
   lines are in use.
 - Node on Windows connects to named pipes only. A TypeScript plugin could not reach a daemon on `AF_UNIX`.
 

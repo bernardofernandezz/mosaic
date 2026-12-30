@@ -13,9 +13,12 @@ func TestEnvironmentOfTheService(t *testing.T) {
 	t.Setenv("MOSAIC_HOME", "relative")
 	t.Setenv("CLAUDE_CONFIG_DIR", "/moved/claude")
 	t.Setenv("CODEX_HOME", "/moved/codex")
+	t.Setenv("XDG_DATA_HOME", "/moved/data")
 	t.Setenv("ANTHROPIC_API_KEY", "secret")
 	got := environment(config.Paths{State: "/state"})
-	for _, want := range []string{"MOSAIC_HOME=/state", "CLAUDE_CONFIG_DIR=/moved/claude", "CODEX_HOME=/moved/codex"} {
+	for _, want := range []string{
+		"MOSAIC_HOME=/state", "CLAUDE_CONFIG_DIR=/moved/claude", "CODEX_HOME=/moved/codex", "XDG_DATA_HOME=/moved/data",
+	} {
 		if !slices.Contains(got, want) {
 			t.Errorf("%s is missing in %q", want, got)
 		}
