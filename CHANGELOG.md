@@ -7,6 +7,12 @@ listed here.
 
 ## [Unreleased]
 
+### Added
+
+- Programs for ARM64, on Linux and Windows. CI runs all tests on both.
+- Install scripts for Linux, WSL2 and Windows. They check the checksum, need no root and no Administrator, and also
+  update a program that is there.
+
 ### Changed
 
 - Versions before v1.0.0 count up by one: v0.0.2 follows v0.0.1. A change that breaks scripts no longer waits for

@@ -39,16 +39,39 @@ It works with Claude Code, OpenAI Codex and OpenCode, and with any other agent t
 
 ## Install
 
-MOSAIC runs on Linux, WSL2 and Windows on x86-64. It needs no root and no Administrator rights.
+MOSAIC runs on Linux, WSL2 and Windows, on x86-64 and ARM64. It needs no root and no Administrator rights.
 
-### Program
+### Script
+
+On Linux and WSL2:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/bernardofernandezz/mosaic/main/scripts/install.sh | sh
+```
+
+On Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/bernardofernandezz/mosaic/main/scripts/install.ps1 | iex
+```
+
+The script downloads the latest release, checks its checksum and installs it for your user only: into `~/.local/bin`, or
+into `%LOCALAPPDATA%\Programs\mosaic`, which it adds to your `PATH`. Run it again to update. To read it first, open
+[install.sh](scripts/install.sh) or [install.ps1](scripts/install.ps1). The top of each one says how to choose a version
+or another directory.
+
+### By hand
 
 Download the file for your system from the [releases](https://github.com/bernardofernandezz/mosaic/releases):
 
 | Platform | File |
 | --- | --- |
 | Linux, WSL2 | `mosaic-<version>-linux-amd64` |
+| Linux on ARM64 | `mosaic-<version>-linux-arm64` |
 | Windows | `mosaic-<version>-windows-amd64.exe` |
+| Windows on ARM64 | `mosaic-<version>-windows-arm64.exe` |
+
+v0.0.1 has no files for ARM64. They come with the next release.
 
 Rename it to `mosaic`, or `mosaic.exe` on Windows, and put it into a directory of your `PATH`. On Linux, also make it
 executable with `chmod +x mosaic`.

@@ -6,7 +6,7 @@ Before v1.0.0 every release takes the next number, whether it adds or fixes: v0.
 break the API, the JSON or the configuration, and the changelog says so. From v1.0.0 on, MOSAIC follows
 [Semantic Versioning](https://semver.org): PATCH fixes, MINOR adds, MAJOR breaks.
 
-1. Check that the last CI run on `main` passed on Linux and Windows.
+1. Check that the last CI run on `main` passed.
 2. In [CHANGELOG.md](../../CHANGELOG.md), move the entries under `Unreleased` to the new version and write the date.
    If the release takes a number that the [roadmap](../roadmap.md) had planned for something else, move the planned
    versions up by one, there and wherever else they are named.
@@ -18,10 +18,14 @@ break the API, the JSON or the configuration, and the changelog says so. From v1
    git push origin v0.0.2
    ```
 
-The release workflow runs all of [CI](development.md#ci) on the tag, with the tests on both systems. Only then does it
-check that the changelog describes the version, and publish the files that CI built: the programs, their checksums and
-the licences of the libraries inside them. In a public repository it also signs where they come from. The job that may
-write to the repository runs no code from it.
+The release workflow runs all of [CI](development.md#ci) on the tag, with the tests on every system and processor. Only
+then does it check that the changelog describes the version, and publish the files that CI built: the programs, their
+checksums and the licences of the libraries inside them. In a public repository it also signs where they come from. The
+job that may write to the repository runs no code from it.
+
+The [install scripts](../../scripts) find the new version by themselves. They rely on the names of the files, so a new
+name needs a change there. People run them from `main`: a change reaches everybody as soon as it is merged, and it has to
+work with the releases that exist.
 
 `make release` writes the same files to `dist/`, so you can look at them before you push the tag. Builds are
 reproducible: the same commit and Go version give the same bytes.
