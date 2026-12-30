@@ -91,8 +91,8 @@ these files changes on `main`. It sets two variables, which another host needs a
 
 - `SITE_URL` is the public address without a path, such as `https://bernardofernandezz.github.io`. Without it, link
   previews in chats and on social media point to `localhost` and show no picture.
-- `NEXT_PUBLIC_BASE_PATH` is the path, here `/mosaic`. At the root of a host it is not needed. A link in the site needs the
-  `Link` of Next.js, which adds the path. A plain `a` element does not, and breaks there.
+- `NEXT_PUBLIC_BASE_PATH` is the path, here `/mosaic`. At the root of a host it is not needed. A link in the site needs
+  the `Link` of Next.js, which adds the path. A plain `a` element does not, and breaks there.
 
 ## Recipes
 
