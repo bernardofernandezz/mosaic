@@ -10,3 +10,7 @@
 @source "../../node_modules/fumadocs-ui/dist/components/dialog/search.js";
 @source "../../node_modules/fumadocs-ui/dist/components/ui/button.js";
 @import "./theme.css";
+
+/* The scene is this high from the first paint on. If a script made it higher later, a link to a section below it would end in the wrong place.
+   sort-scene.tsx asks the same question. */
+@custom-variant pinned (@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 700px));
