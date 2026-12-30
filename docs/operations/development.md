@@ -86,6 +86,18 @@ The site has no text of its own under `/docs`. It reads the Markdown files in `d
 leads to GitHub. A link to a page that does not exist fails the build. The menu and the list of files are in
 `site/apps/web/src/lib/source.ts`.
 
+The map at `/roadmap`, and its short form on the landing page, are drawn from the [roadmap](../roadmap.md). To change
+them, change that document. `site/apps/web/src/lib/roadmap.ts` reads it, and fails the build if a version has another
+form than this:
+
+- A row in the table, with `Released` and the date, `Next` or `Planned` as its state.
+- `## v0.0.3: start inside limits`, and one paragraph that says what the version is for.
+- `###` and the name of a topic, with a list in which every item is `- [ ] **Name.** What it does.`
+- `### Exit criteria`, with a list of `- [ ] What is proven.`
+- `### Open questions`, if there are any, with a list of `- **Question?** What is known.`
+
+What comes later is a list below `## Later, not planned`.
+
 [pages.yml](../../.github/workflows/pages.yml) publishes it at <https://bernardofernandezz.github.io/mosaic/> when one of
 these files changes on `main`. It sets two variables, which another host needs as well:
 

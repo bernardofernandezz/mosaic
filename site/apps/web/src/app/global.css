@@ -2,6 +2,7 @@
 @source "./layout.tsx";
 @source "./page.tsx";
 @source "./not-found.tsx";
+@source "./roadmap";
 @source "../components/landing";
 @source "../components/glass.tsx";
 @source "../components/brand.tsx";
@@ -14,3 +15,118 @@
 /* The scene is this high from the first paint on. If a script made it higher later, a link to a section below it would end in the wrong place.
    sort-scene.tsx asks the same question. */
 @custom-variant pinned (@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 700px));
+
+/* The dotted lines of the roadmap, from a topic to its items. With "direction: rtl" they are a mirror image. */
+@utility twigs {
+  position: relative;
+  padding-inline-start: 40px;
+  &::before,
+  & > li::before,
+  & > li:not(:first-child, :last-child)::after {
+    content: "";
+    position: absolute;
+    width: 20px;
+    border: 0 dotted var(--line);
+  }
+  &::before {
+    inset-inline-start: 0;
+    top: 50%;
+    border-top-width: 2px;
+  }
+  & > li {
+    position: relative;
+  }
+  & > li::before {
+    inset-inline-end: 100%;
+    inset-block: -5px; /* half of the gap between two items */
+    border-inline-start-width: 2px;
+  }
+  & > li:first-child::before {
+    top: 50%;
+    border-top-width: 2px;
+    border-start-start-radius: 14px;
+  }
+  & > li:last-child::before {
+    bottom: 50%;
+    border-bottom-width: 2px;
+    border-end-start-radius: 14px;
+  }
+  & > li:not(:first-child, :last-child)::after {
+    inset-inline-end: 100%;
+    top: 50%;
+    border-top-width: 2px;
+  }
+}
+
+/* The same lines for a narrow screen, where the items are below their topic. */
+@utility roots {
+  padding-left: 32px;
+  & > li {
+    position: relative;
+  }
+  & > li::before,
+  & > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: 100%;
+    width: 18px;
+    border: 0 dotted var(--line);
+    border-left-width: 2px;
+  }
+  & > li::before {
+    inset-block: -10px 50%;
+    border-bottom-width: 2px;
+    border-bottom-left-radius: 12px;
+  }
+  & > li:not(:last-child)::after {
+    inset-block: 50% 0;
+  }
+}
+
+/* What an entry of the roadmap says. It comes from the right, and on a phone from below. */
+@utility drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(100%, 480px);
+  height: auto;
+  max-height: none;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0 solid var(--color-edge);
+  border-left-width: 1px;
+  background: color-mix(in srgb, var(--color-panel) 86%, transparent);
+  backdrop-filter: blur(24px) saturate(1.5);
+  color: var(--color-muted);
+  translate: 100% 0;
+  &::backdrop {
+    background: color-mix(in srgb, var(--color-ground) 55%, transparent);
+  }
+  &:popover-open {
+    translate: 0 0;
+    @starting-style {
+      translate: 100% 0;
+    }
+  }
+  @media (width < theme(--breakpoint-tablet)) {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 80dvh;
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+    translate: 0 100%;
+    &:popover-open {
+      @starting-style {
+        translate: 0 100%;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: translate 300ms cubic-bezier(0.16, 1, 0.3, 1), display 300ms allow-discrete, overlay 300ms allow-discrete;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-panel);
+    backdrop-filter: none;
+  }
+}

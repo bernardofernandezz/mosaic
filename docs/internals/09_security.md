@@ -28,6 +28,9 @@ Prompts and keys are often passed as arguments. They are read to recognise an ag
 - **A name can be a command line too**, because some programs write all their arguments
   [into `argv[0]`](04_workload-lifecycle.md#discovery). Only `programName` in
   [process_linux.go](../../internal/platform/process_linux.go) turns it into a name.
+- **systemd writes them to its journal.** It describes a unit that has no description with the command, and logs that
+  when the unit starts (**measured**, `systemd-run --scope`). So every unit that MOSAIC starts for an agent needs a
+  `--description` without arguments.
 - **On Windows the daemon keeps them in memory.** Reading them at every scan would be slow, so those of a possible agent
   or an interpreter stay there for as long as the process lives. They are not stored, logged or returned, but a memory
   dump of the daemon would contain them.

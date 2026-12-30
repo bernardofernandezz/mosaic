@@ -6,6 +6,7 @@ import { Leaves, small, wrap } from "./ui";
 
 const links = {
   Docs: "/docs",
+  Roadmap: "/roadmap",
   Changelog: onGitHub("CHANGELOG.md"),
   Security: "/docs/user/security",
   Contributing: onGitHub("CONTRIBUTING.md"),
