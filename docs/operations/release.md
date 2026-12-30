@@ -29,3 +29,5 @@ work with the releases that exist.
 
 `make release` writes the same files to `dist/`, so you can look at them before you push the tag. Builds are
 reproducible: the same commit and Go version give the same bytes.
+
+The website offers the files of one version. After a release, set `version` in `site/apps/web/src/lib/links.ts`.

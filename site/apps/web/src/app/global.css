@@ -1,0 +1,16 @@
+@import "tailwindcss" source(none);
+@source "./layout.tsx";
+@source "./page.tsx";
+@source "./not-found.tsx";
+@source "../components/landing";
+@source "../components/glass.tsx";
+@source "../components/brand.tsx";
+@source "../components/icons.tsx";
+@source "../components/search.tsx";
+@source "../../node_modules/fumadocs-ui/dist/components/dialog/search.js";
+@source "../../node_modules/fumadocs-ui/dist/components/ui/button.js";
+@import "./theme.css";
+
+/* The scene is this high from the first paint on. If a script made it higher later, a link to a section below it would end in the wrong place.
+   sort-scene.tsx asks the same question. */
+@custom-variant pinned (@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 700px));

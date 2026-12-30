@@ -24,8 +24,11 @@ func TestLinks(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		if entry.IsDir() && (entry.Name() == ".git" || entry.Name() == "dist") {
-			return filepath.SkipDir
+		if entry.IsDir() {
+			switch entry.Name() {
+			case ".git", "dist", "node_modules":
+				return filepath.SkipDir
+			}
 		}
 		if filepath.Ext(path) != ".md" {
 			return nil
