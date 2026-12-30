@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { onGitHub, repository } from "@/lib/links";
 
 import { Leaves, small, wrap } from "./ui";
@@ -19,10 +21,10 @@ export function Footer() {
         </p>
         <nav className="flex flex-wrap gap-x-[22px]" aria-label="Footer">
           {Object.entries(links).map(([name, href]) => (
-            <a key={name} className="py-2.5 hover:text-bright" href={href}>
+            <Link key={name} className="py-2.5 hover:text-bright" href={href} prefetch={false}>
               {name}
               {href.startsWith("http") && <Leaves />}
-            </a>
+            </Link>
           ))}
         </nav>
       </div>

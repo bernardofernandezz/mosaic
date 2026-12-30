@@ -32,7 +32,7 @@ export type SearchProps = SharedProps & {
 };
 
 function SearchInner({ takeInitialQuery, onReady, ...props }: SearchProps) {
-  const search = useStaticSearch({});
+  const search = useStaticSearch({ from: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/search` });
   const applied = useRef(false);
 
   useEffect(() => {

@@ -144,12 +144,35 @@ jobs:
           $path = (Get-Item HKCU:\Environment).GetValue('Path', '', 'DoNotExpandEnvironmentNames')
           if ($path -ne "$before;$env:LOCALAPPDATA\Programs\mosaic") { throw "PATH of the user is $path" }
 
+  site:
+    name: Website
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: site/package.json
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Check types
+        run: bun run check-types
+      - name: Build, which also checks the links between the documents
+        run: bun run build
+
   # The one check that branch protection has to require. Add every new job to `needs`.
   # always(), because a skipped job counts as passed there.
   check:
     name: Check
     if: ${{ always() }}
-    needs: [lint, test, package, install]
+    needs: [lint, test, package, install, site]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

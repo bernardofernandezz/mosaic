@@ -35,6 +35,7 @@ versions.
 | Test | The tests pass natively on Linux and Windows, each on x86-64 and ARM64. With the race detector, except on Windows ARM64, where Go has none |
 | Package | The files of a release can be built. They stay with the run for 7 days, as the artifact `dist` |
 | Install | The install scripts install these files on each system and processor, and the programs start there |
+| Website | The website builds, and no document links to a page that does not exist |
 | Check | All of the above passed. Branch protection needs only this one |
 
 A [release](release.md) runs the same jobs and publishes what Package built.
@@ -45,7 +46,8 @@ What else looks at the repository:
   by itself, comment `@coderabbitai review`. It advises, and `Check` decides. `main` takes only pull requests without
   open review threads.
 - **CodeQL** and **secret scanning** are set up in the repository settings, not in a file.
-- **Dependabot** updates Go modules and actions once a week. The tools pinned in the Makefile are updated by hand.
+- **Dependabot** updates Go modules, actions and the packages of the website once a week. The tools pinned in the
+  Makefile are updated by hand.
 
 ## Try a build
 
@@ -70,7 +72,7 @@ Where a new test belongs, and what makes one unreliable here, is in [Testing](..
 ## Website
 
 `site` is the landing page and these documents as a website. It is the only part that needs Node and
-[Bun](https://bun.sh). `make check` and CI do not cover it.
+[Bun](https://bun.sh). `make check` does not cover it, CI does.
 
 ```sh
 cd site
@@ -84,8 +86,13 @@ The site has no text of its own under `/docs`. It reads the Markdown files in `d
 leads to GitHub. A link to a page that does not exist fails the build. The menu and the list of files are in
 `site/apps/web/src/lib/source.ts`.
 
-Set `SITE_URL` to the public address when you build for a host. Without it, link previews in chats and on social media
-point to `localhost` and show no picture.
+[pages.yml](../../.github/workflows/pages.yml) publishes it at <https://bernardofernandezz.github.io/mosaic/> when one of
+these files changes on `main`. It sets two variables, which another host needs as well:
+
+- `SITE_URL` is the public address without a path, such as `https://bernardofernandezz.github.io`. Without it, link
+  previews in chats and on social media point to `localhost` and show no picture.
+- `NEXT_PUBLIC_BASE_PATH` is the path, here `/mosaic`. At the root of a host it is not needed. A link in the site needs
+  the `Link` of Next.js, which adds the path. A plain `a` element does not, and breaks there.
 
 ## Recipes
 
