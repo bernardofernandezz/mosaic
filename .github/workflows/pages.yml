@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     # What the site is made of. The files outside of site and docs are in site/apps/web/src/lib/source.ts.
-    paths: [site/**, docs/**, README.md, SECURITY.md, benchmarks/README.md, .github/workflows/pages.yml]
+    paths: [site/**, docs/**, SECURITY.md, benchmarks/README.md, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:

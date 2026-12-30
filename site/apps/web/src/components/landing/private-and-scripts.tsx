@@ -21,7 +21,7 @@ export function PrivateAndScripts() {
       <div className="min-w-0 tablet:pt-40">
         <Heading size="half">Every result is also JSON.</Heading>
         <p className="mt-7 max-w-[30em]">
-          <TextLink href="/docs/user/cli#scripts">Keys and exit codes are documented</TextLink>, so a script can rely on them. This
+          <TextLink href="/docs/user/scripts">Keys and exit codes are documented</TextLink>, so a script can rely on them. This
           one lists what agents left behind:
         </p>
         <Terminal label="Example script" className="mt-7">

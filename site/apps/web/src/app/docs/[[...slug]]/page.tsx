@@ -64,7 +64,6 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { data, path } = await pageOf(props);
-  const content = fileOf(path) === "README.md" ? data.content.slice(data.content.indexOf("## Install")) : data.content;
-  return { title: data.title, description: summaryOf(content) };
+  const { data } = await pageOf(props);
+  return { title: data.title, description: summaryOf(data.content) };
 }

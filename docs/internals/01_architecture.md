@@ -90,4 +90,4 @@ Three rules hold for every scan:
 - **Success is observed, not assumed.** `start` returns after the API answered. `stop` returns after the lock was
   released. That is why the daemon releases the lock last, when everything is written.
 
-What happens when one of these goes wrong is in [operations](12_operations.md#when-something-fails).
+What happens when one of these goes wrong is in [Troubleshooting](../user/troubleshooting.md#when-something-fails).

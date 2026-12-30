@@ -18,7 +18,7 @@ func TestProviderDataCanBeMoved(t *testing.T) {
 	}
 }
 
-// docs/user/cli.md promises that a list is never null.
+// docs/user/scripts.md promises that a list is never null.
 func TestIntegrationWithoutDataHasAnEmptyList(t *testing.T) {
 	text, err := json.Marshal(NewIntegration("example", []string{"example"}, nil))
 	if err != nil {

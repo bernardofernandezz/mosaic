@@ -18,7 +18,7 @@ break the API, the JSON or the configuration, and the changelog says so. From v1
    git push origin v0.0.2
    ```
 
-The release workflow runs all of [CI](development.md#ci) on the tag, with the tests on every system and processor. Only
+The release workflow runs all of [CI](00_development.md#ci) on the tag, with the tests on every system and processor. Only
 then does it check that the changelog describes the version, and publish the files that CI built: the programs, their
 checksums and the licences of the libraries inside them. In a public repository it also signs where they come from. The
 job that may write to the repository runs no code from it.

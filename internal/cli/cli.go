@@ -1,4 +1,4 @@
-// Package cli implements the command line. docs/user/cli.md has its promises to scripts, and
+// Package cli implements the command line. docs/user/scripts.md has its promises to scripts, and
 // docs/internals/08_api-cli-tui.md has the rules for its text.
 package cli
 

@@ -47,7 +47,7 @@ export function Install() {
             <span className="text-bright">{commands}</span>
           </Terminal>
           <p className={`mt-3.5 ${small}`}>
-            {note} <TextLink href="/docs/user/install">What to do next</TextLink>
+            {note} <TextLink href="/docs/user#quickstart">What to do next</TextLink>
           </p>
           <p className={`mt-1.5 ${small}`}>
             {file && (

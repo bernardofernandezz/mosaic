@@ -5,9 +5,8 @@ import { loader } from "fumadocs-core/source";
 
 import { onGitHub } from "./links";
 
-/** Files outside of docs/ that answer a question of a user, and their place in the menu. */
+/** Files outside of docs/ that answer a question of a user, and their place on this site. */
 const guests: Record<string, string> = {
-  "README.md": "user/install.md",
   "SECURITY.md": "user/security.md",
   "benchmarks/README.md": "user/benchmarks.md",
 };
@@ -17,21 +16,12 @@ const guests: Record<string, string> = {
 const documents = localMd({
   dir: path.resolve(process.cwd(), "../../.."),
   include: ["docs/**/*.md", ...Object.keys(guests)],
-  mdOptions: { remarkPlugins: [() => trim] },
+  mdOptions: { remarkPlugins: [() => dropTitle] },
 });
 
-type Tree = { children: { type: string; depth?: number; children?: { value?: string }[] }[] };
-
-/** The page shows the title itself. Of the README it shows only how to start, because the rest is the landing page. */
-function trim(tree: Tree, file: { path?: string }) {
-  const heading = (depth: number, text?: string) =>
-    tree.children.findIndex((node) => node.type === "heading" && node.depth === depth && (!text || node.children?.[0]?.value === text));
-  if (file.path && path.resolve(file.path) === path.resolve(process.cwd(), "../../../README.md")) {
-    const [from, to] = [heading(2, "Install"), heading(2, "Documentation")];
-    if (from < 0 || to < from) throw new Error("README.md needs the headings Install and Documentation, in this order");
-    tree.children = tree.children.slice(from, to);
-  }
-  const title = heading(1);
+/** The page shows the title itself. */
+function dropTitle(tree: { children: { type: string; depth?: number }[] }) {
+  const title = tree.children.findIndex((node) => node.type === "heading" && node.depth === 1);
   if (title >= 0) tree.children.splice(title, 1);
 }
 
@@ -41,7 +31,7 @@ const pages: typeof read = {
   files: [
     ...read.files.map((file) => {
       if (file.type !== "page") return file;
-      const title = file.path === "README.md" ? "Install and first run" : /^# (.+)$/m.exec(file.data.content)?.[1];
+      const title = /^# (.+)$/m.exec(file.data.content)?.[1];
       if (!title) throw new Error(`${file.path} has no title`);
       return { ...file, path: placeOf(file.path), data: { ...file.data, title } };
     }),
@@ -49,14 +39,10 @@ const pages: typeof read = {
       type: "meta",
       path: "meta.json",
       data: {
-        pages: ["index", "---Using MOSAIC---", "...user", "---Working on MOSAIC---", "roadmap", "operations", "internals", "adr"],
+        pages: ["index", "...user", "---Working on MOSAIC---", "roadmap", "operations", "internals", "adr"],
       },
     },
-    {
-      type: "meta",
-      path: "user/meta.json",
-      data: { pages: ["install", "cli", "configuration", "platforms", "security", "benchmarks", "..."] },
-    },
+    { type: "meta", path: "user/meta.json", data: { pages: ["index", ...menuOf("docs/user/README.md")] } },
     { type: "meta", path: "adr/meta.json", data: { title: "Decision records" } },
   ],
 };
@@ -71,6 +57,16 @@ export const source = loader(pages, {
       .map((part) => part.replace(/^\d+_/, ""))
       .filter((part) => part !== "index"),
 });
+
+/** The menu of the user guide is its index, so there is only one list. A heading there starts a group. */
+function menuOf(guide: string) {
+  const file = read.files.find((candidate) => candidate.path === guide);
+  const index = file?.type === "page" && file.data.content.split("\n## Documentation index\n")[1];
+  if (!index) throw new Error(`${guide} needs the heading "Documentation index"`);
+  return Array.from(index.matchAll(/^### (.+)$|^- \[[^\]]+\]\((.+?)\)/gm), ([, group, page = ""]) =>
+    group ? `---${group}---` : path.posix.basename(placeOf(path.posix.join(path.posix.dirname(guide), page)), ".md"),
+  );
+}
 
 /** The place of a file on this site, such as "index.md" for docs/README.md. */
 function placeOf(file: string) {

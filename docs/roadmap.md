@@ -3,7 +3,7 @@
 Order matters more than dates, so there are no dates. A version is released when its exit criteria are met and
 measured, not when its features compile.
 
-[Every release takes the next number](operations/release.md). A release with only fixes does too, and then the planned
+[Every release takes the next number](operations/02_release.md). A release with only fixes does too, and then the planned
 versions below move up by one.
 
 ## Scope

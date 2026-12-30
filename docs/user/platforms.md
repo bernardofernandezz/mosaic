@@ -8,8 +8,8 @@
 | Agents on the other side of WSL | – | no | no |
 
 MOSAIC runs on x86-64 and ARM64. CI runs all tests natively on both, on Linux and on Windows. v0.0.1 has programs for
-x86-64 only. Later releases have them for ARM64 as well. The [install scripts](../../README.md#install) choose the right
-one. macOS is not supported.
+x86-64 only. Later releases have them for ARM64 as well. The [install scripts](install.md#script) choose the right one.
+macOS is not supported.
 
 ## WSL2
 
