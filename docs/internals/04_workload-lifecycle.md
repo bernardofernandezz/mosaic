@@ -58,7 +58,7 @@ Rule 4 lives in memory. A daemon that starts later cannot know whose orphan a pr
 - A **session** is the conversation, owned and stored by the provider. It can continue in a new run, with
   a new process, new memory and a new agent ID.
 
-v0.0.1 knows only runs. Sessions need the provider to report its session ID, which arrives in v0.1.0.
+v0.0.1 knows only runs. Sessions need the provider to report its session ID, which arrives in v0.0.2.
 
 ## Level of a run
 
@@ -67,15 +67,15 @@ Set once, when the run begins.
 | Level | Means | Since |
 | --- | --- | --- |
 | `observable` | The run was discovered. It is measured, never modified | v0.0.1 |
-| `managed` | MOSAIC started it inside a cgroup or a job, so limits can apply | v0.2.0 |
-| `cooperative` | The provider reports its session and activity, and can be asked to checkpoint and resume. Can be combined with a managed start | v0.1.0 for reports, v0.4.0 for the rest |
+| `managed` | MOSAIC started it inside a cgroup or a job, so limits can apply | v0.0.3 |
+| `cooperative` | The provider reports its session and activity, and can be asked to checkpoint and resume. Can be combined with a managed start | v0.0.2 for reports, v0.0.5 for the rest |
 
 A discovered run cannot become managed later ([ADR 0003](../adr/0003-management-starts-at-launch.md)).
 
 ## Phase of a run
 
 ```text
-            ┌──────────── v0.1.0 ───────────┐
+            ┌──────────── v0.0.2 ───────────┐
             ▼                               │
  start ──▶ running ──────────────────────▶ idle ───▶ checkpointing
             │                               │  ▲          │
@@ -89,13 +89,13 @@ A discovered run cannot become managed later ([ADR 0003](../adr/0003-management-
 | --- | --- | --- | --- | --- |
 | none | `running` | A scan finds the process | Its identity is not known yet | v0.0.1 |
 | any | `exited` | The root process is gone, is a zombie, or its PID has another start time | None | v0.0.1 |
-| `running` | `idle` | The provider reports that a turn ended | It also reports no background work | v0.1.0 |
-| `idle` | `running` | The provider reports a new turn | None | v0.1.0 |
-| `idle` | `suspended` | Freeze | Managed, the platform supports it, policy allows it, the user agreed | v0.3.0 |
-| `suspended` | `idle` | Thaw | None. Thawing is always allowed | v0.3.0 |
-| `idle` | `checkpointing` | Policy or user | Cooperative, and the integration declares `checkpoint` | v0.4.0 |
-| `checkpointing` | `idle` | The checkpoint failed, or was only a backup | None | v0.4.0 |
-| `checkpointing` | `exited` | The process was stopped | The checkpoint was verified first | v0.4.0 |
+| `running` | `idle` | The provider reports that a turn ended | It also reports no background work | v0.0.2 |
+| `idle` | `running` | The provider reports a new turn | None | v0.0.2 |
+| `idle` | `suspended` | Freeze | Managed, the platform supports it, policy allows it, the user agreed | v0.0.4 |
+| `suspended` | `idle` | Thaw | None. Thawing is always allowed | v0.0.4 |
+| `idle` | `checkpointing` | Policy or user | Cooperative, and the integration declares `checkpoint` | v0.0.5 |
+| `checkpointing` | `idle` | The checkpoint failed, or was only a backup | None | v0.0.5 |
+| `checkpointing` | `exited` | The process was stopped | The checkpoint was verified first | v0.0.5 |
 
 Any other change is an error in MOSAIC and is rejected. `exited` is final, in memory and in the database: a late write
 cannot reopen a run.
@@ -112,7 +112,7 @@ Three rules hold in every version:
 | Outcome | Meaning | Since |
 | --- | --- | --- |
 | `unknown` | MOSAIC did not start the process, so the system does not tell it the exit code | v0.0.1 |
-| `completed`, `failed` | From the exit code of a managed run, or from the provider | v0.2.0 |
+| `completed`, `failed` | From the exit code of a managed run, or from the provider | v0.0.3 |
 
 ## Times
 

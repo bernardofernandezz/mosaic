@@ -32,8 +32,9 @@ versions.
 | Job | What it proves |
 | --- | --- |
 | Lint | Format, conventions, package boundaries, workflows, and no known vulnerabilities |
-| Test (Linux), Test (Windows) | The tests pass natively on both systems, with the race detector |
+| Test | The tests pass natively on Linux and Windows, each on x86-64 and ARM64. With the race detector, except on Windows ARM64, where Go has none |
 | Package | The files of a release can be built. They stay with the run for 7 days, as the artifact `dist` |
+| Install | The install scripts install these files on each system and processor, and the programs start there |
 | Website | The website builds, and no document links to a page that does not exist |
 | Check | All of the above passed. Branch protection needs only this one |
 

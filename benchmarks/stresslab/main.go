@@ -54,7 +54,7 @@ func (o options) validate() error {
 		switch mode {
 		case "baseline", "observed":
 		case "limited", "managed":
-			return fmt.Errorf("mode %q needs MOSAIC v0.2.0, which does not exist yet", mode)
+			return fmt.Errorf("mode %q needs MOSAIC v0.0.3, which does not exist yet", mode)
 		default:
 			return fmt.Errorf("unknown mode %q. Use baseline or observed", mode)
 		}

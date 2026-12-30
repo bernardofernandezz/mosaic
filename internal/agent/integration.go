@@ -70,6 +70,6 @@ func BuiltIn(getenv func(string) string) []Integration {
 	return []Integration{
 		NewIntegration("claude-code", []string{"claude"}, []string{cmp.Or(getenv("CLAUDE_CONFIG_DIR"), "~/.claude")}),
 		NewIntegration("codex", []string{"codex"}, []string{cmp.Or(getenv("CODEX_HOME"), "~/.codex")}),
-		NewIntegration("opencode", []string{"opencode"}, []string{"~/.local/share/opencode"}),
+		NewIntegration("opencode", []string{"opencode"}, []string{cmp.Or(getenv("XDG_DATA_HOME"), "~/.local/share") + "/opencode"}),
 	}
 }

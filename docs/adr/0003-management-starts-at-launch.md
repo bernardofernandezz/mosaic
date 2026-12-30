@@ -1,6 +1,6 @@
 # 0003. Limits only for agents that MOSAIC started
 
-Accepted, 2026-12-28. Takes effect with v0.2.0.
+Accepted, 2026-12-28. Takes effect with v0.0.3.
 
 ## Context
 
@@ -25,4 +25,4 @@ cgroups and never assigns a running process to a job.
 
 - `mosaic budget set <id>` will refuse an agent that MOSAIC did not start, and explain why.
 - MOSAIC works next to other supervisors without fighting over the same cgroup.
-- Users must start agents through MOSAIC to get limits. v0.2.0 has to make that as short as possible.
+- Users must start agents through MOSAIC to get limits. v0.0.3 has to make that as short as possible.

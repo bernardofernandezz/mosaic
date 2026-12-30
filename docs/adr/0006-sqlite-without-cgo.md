@@ -23,6 +23,6 @@ time. Both systems must build from one machine without a C toolchain.
 
 - `GOOS=windows go build` works anywhere. Tests need no compiler.
 - `synchronous=NORMAL` can lose the last transactions on power loss, but not damage the file. For samples
-  that is the right trade. Checkpoint metadata (v0.4.0) must use a full sync.
+  that is the right trade. Checkpoint metadata (v0.0.5) must use a full sync.
 - Only `internal/storage` may import the driver, so replacing it stays a local change.
 - Eight linked modules have to be watched. `govulncheck` runs in CI.
