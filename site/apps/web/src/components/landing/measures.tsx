@@ -29,7 +29,7 @@ export function Measures() {
   const name = chosen ?? (windows ? "windows" : "linux");
   const system = systems[name];
   return (
-    <section className={`${section} grid gap-10 desktop:grid-cols-[400px_1fr] desktop:items-center desktop:gap-14`}>
+    <section id="measures" className={`${section} scroll-mt-24 grid gap-10 desktop:grid-cols-[400px_1fr] desktop:items-center desktop:gap-14`}>
       <div className="max-w-[36em] min-w-0">
         <Heading size="column">
           A dash, <Step>never a zero.</Step>

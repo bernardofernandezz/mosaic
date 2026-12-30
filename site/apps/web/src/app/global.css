@@ -1,34 +1,12 @@
-@import "tailwindcss";
-@import "fumadocs-ui/css/neutral.css";
-@import "fumadocs-ui/css/preset.css";
-
-/* Only names for the brand. The styles are in the components. */
-@theme {
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, Consolas, monospace;
-
-  --breakpoint-tablet: 47.5625rem;
-  --breakpoint-desktop: 73.8125rem;
-
-  --color-ground: #050507;
-  --color-panel: #0b0b0f;
-  --color-raised: #1f232a;
-  --color-edge: #23262e;
-  --color-line: #15171c;
-  --color-bright: #f5f5f5;
-  --color-muted: #92949d;
-  --color-faint: #7f828c;
-  --color-violet: #655bff;
-  --color-lilac: #9a94ff;
-}
-
-.dark {
-  --color-fd-background: var(--color-ground);
-  --color-fd-foreground: var(--color-bright);
-  --color-fd-card: var(--color-panel);
-  --color-fd-popover: var(--color-panel);
-  --color-fd-muted-foreground: var(--color-muted);
-  --color-fd-border: var(--color-edge);
-  --color-fd-primary: var(--color-lilac);
-  --color-fd-ring: var(--color-lilac);
-}
+@import "tailwindcss" source(none);
+@source "./layout.tsx";
+@source "./page.tsx";
+@source "./not-found.tsx";
+@source "../components/landing";
+@source "../components/glass.tsx";
+@source "../components/brand.tsx";
+@source "../components/icons.tsx";
+@source "../components/search.tsx";
+@source "../../node_modules/fumadocs-ui/dist/components/dialog/search.js";
+@source "../../node_modules/fumadocs-ui/dist/components/ui/button.js";
+@import "./theme.css";

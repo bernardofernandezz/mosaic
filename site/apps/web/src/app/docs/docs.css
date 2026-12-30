@@ -1,0 +1,48 @@
+@import "tailwindcss" source(none);
+@source "../layout.tsx";
+@source "./";
+@source "../../components/brand.tsx";
+@source "../../components/doc-code.tsx";
+@source "../../components/search.tsx";
+@import "../theme.css";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/lib/base.css";
+@import "fumadocs-ui/css/lib/shiki.css";
+@import "fumadocs-ui/css/generated/docs.css";
+@import "fumadocs-ui/css/generated/shared.css";
+@plugin "../../../node_modules/fumadocs-ui/dist/tailwind/typography.js";
+
+.dark {
+  --color-fd-background: var(--color-ground);
+  --color-fd-foreground: var(--color-bright);
+  --color-fd-card: var(--color-panel);
+  --color-fd-popover: var(--color-panel);
+  --color-fd-muted-foreground: var(--color-muted);
+  --color-fd-border: var(--color-edge);
+  --color-fd-primary: var(--color-lilac);
+  --color-fd-ring: var(--color-lilac);
+}
+
+/* Fumadocs has no option for these two. */
+#nd-sidebar a[data-active="true"],
+#nd-sidebar-mobile a[data-active="true"] {
+  color: var(--color-bright);
+  background: linear-gradient(100deg, var(--color-tint), color-mix(in srgb, var(--color-violet) 16%, transparent));
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.18);
+}
+#nd-subnav :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+#nd-subnav {
+  background: color-mix(in srgb, var(--color-ground) 55%, transparent);
+  backdrop-filter: blur(14px) saturate(1.7) brightness(0.7);
+}
+
+/* The grey of comments in the theme of the code is too dark on this ground. */
+.shiki code span[style*="#6A737D" i] {
+  color: #8b949e;
+}

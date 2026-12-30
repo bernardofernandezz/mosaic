@@ -1,5 +1,3 @@
-import { onGitHub } from "@/lib/links";
-
 import { B, Heading, section, Terminal, TextLink } from "./ui";
 
 const text = "mt-[18px] max-w-[30em]";
@@ -17,7 +15,7 @@ export function PrivateAndScripts() {
           has recognised an agent.
         </p>
         <p className={text}>
-          <TextLink href={onGitHub("SECURITY.md")}>What it reads and what it keeps</TextLink>
+          <TextLink href="/docs/user/security">What it reads and what it keeps</TextLink>
         </p>
       </div>
       <div className="min-w-0 tablet:pt-40">

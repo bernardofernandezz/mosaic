@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { B, Heading, section, slant, Step } from "./ui";
+import { B, Heading, section, slant, Step, TextLink } from "./ui";
 
 export function Leftovers() {
   return (
@@ -34,6 +34,10 @@ export function Leftovers() {
         A tool server or a watcher can outlive the agent that started it. MOSAIC remembers who that was, and keeps the process in
         the list <B>until it is gone</B>.
       </p>
+      <p className="mt-4 max-w-[34em] tablet:ml-auto">
+        Claude Code, Codex and OpenCode are found without configuration. For any other agent,{" "}
+        <TextLink href="/docs/user/configuration#your-own-agents">tell MOSAIC the name of its program</TextLink>.
+      </p>
     </section>
   );
 }
@@ -54,7 +58,7 @@ function Bar({ from, to, children }: { from: number; to: number; children?: Reac
       className="absolute inset-y-0 flex items-center justify-center text-[12px] whitespace-nowrap tablet:text-[15px]"
       style={{ left: `${from}%`, width: `${to - from}%` }}
     >
-      <i className={`absolute inset-x-0.5 inset-y-0 ${slant} ${children ? "border-bright bg-ground" : "border-violet bg-violet"}`} />
+      <i className={`absolute inset-x-0.5 inset-y-0 ${slant} ${children ? "border-bright bg-ground" : "border-tint-edge bg-tint"}`} />
       <span className="relative">{children}</span>
     </div>
   );

@@ -37,19 +37,30 @@ export function B({ children }: { children: ReactNode }) {
 
 export function TextLink({ href, children }: { href: string; children: ReactNode }) {
   const style = "text-bright underline decoration-[#555862] underline-offset-4 hover:decoration-current";
-  return href.startsWith("/docs") ? (
-    <Link className={style} href={href}>
+  return href.startsWith("/") ? (
+    <Link className={style} href={href} prefetch={false}>
       {children}
     </Link>
   ) : (
     <a className={style} href={href}>
       {children}
+      <Leaves />
     </a>
   );
 }
 
 const panel = "rounded-[14px] border border-edge";
 export const output = "font-mono leading-[1.75] text-[#a9abb4] [font-variant-ligatures:none]";
+
+/** Marks a link that leaves the site. */
+export function Leaves() {
+  return (
+    <>
+      <span aria-hidden="true"> ↗</span>
+      <span className="sr-only"> (on GitHub)</span>
+    </>
+  );
+}
 
 /** A terminal that is read, so it scrolls and takes the focus. */
 export function Terminal({ label, className = "", children }: { label: string; className?: string; children: ReactNode }) {
@@ -63,10 +74,10 @@ export function Terminal({ label, className = "", children }: { label: string; c
 /** A terminal with a title bar, for the picture at the top of the page. */
 export function Window({ title, note, className, children }: { title: string; note?: string; className: string; children: ReactNode }) {
   return (
-    <div className={`absolute overflow-hidden bg-panel shadow-[0_30px_80px_rgb(0_0_0/.7)] ${panel} ${className}`}>
-      <div className="flex items-center gap-2 border-b border-edge px-5 py-3.5 font-mono text-[13px] leading-none text-bright">
+    <div className={`glass absolute overflow-hidden rounded-[14px] backdrop-blur-xl backdrop-brightness-[.45] backdrop-saturate-150 ${className}`}>
+      <div className="flex items-center gap-2 border-b border-white/10 px-5 py-3.5 font-mono text-[13px] leading-none text-bright">
         {[1, 2, 3].map((i) => (
-          <i key={i} className="size-[11px] rounded-full bg-[#2c2f38]" />
+          <i key={i} className="size-[11px] rounded-full bg-white/15" />
         ))}
         <span className="ml-2">{title}</span>
         {note && <small className="ml-2 text-[length:inherit] text-faint">{note}</small>}

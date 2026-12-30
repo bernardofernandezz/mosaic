@@ -80,13 +80,17 @@ bun run dev      # http://localhost:3001
 bun run build    # plain files in site/apps/web/out, for any static host
 ```
 
-The site has no text of its own under `/docs`. It reads the Markdown files in `docs`, and a link to a file outside of
-`docs` leads to GitHub. A link to a page that does not exist fails the build. The order of the menu is in
+The site has no text of its own under `/docs`. It reads the Markdown files in `docs`, and three from outside: the part of
+`README.md` from "Install" up to "Documentation", `SECURITY.md`, and `benchmarks/README.md`. A link to any other file
+leads to GitHub. A link to a page that does not exist fails the build. The menu and the list of files are in
 `site/apps/web/src/lib/source.ts`.
 
 [pages.yml](../../.github/workflows/pages.yml) publishes it at <https://bernardofernandezz.github.io/mosaic/> when `site`
 or `docs` changes on `main`. GitHub Pages serves it below `/mosaic`, so the build gets `NEXT_PUBLIC_BASE_PATH=/mosaic`.
 A link in the site needs the `Link` of Next.js, which adds that path. A plain `a` element does not, and breaks there.
+
+Set `SITE_URL` to the public address when you build for a host. Without it, link previews in chats and on social media
+point to `localhost` and show no picture.
 
 ## Recipes
 

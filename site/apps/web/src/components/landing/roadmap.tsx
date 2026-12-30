@@ -19,7 +19,7 @@ function versionOf(plan: string) {
 
 export function Roadmap() {
   return (
-    <section className={`${section} scroll-mt-16`} id="roadmap">
+    <section className={`${section} scroll-mt-24`} id="roadmap">
       <Heading>
         Observe first. <Step>Act later.</Step>
       </Heading>
@@ -27,7 +27,7 @@ export function Roadmap() {
         {steps.map(({ plan, title, text }, i) => (
           <li key={plan} className="grid grid-cols-[72px_1fr] text-[16px] leading-[1.45] tablet:block">
             <i
-              className={`row-span-3 mt-0.5 ml-1.5 block h-[26px] w-10 -skew-x-24 rounded-[7px] border tablet:mt-0 tablet:mb-6 tablet:ml-3 tablet:h-[52px] tablet:w-[84px] tablet:rounded-[10px] ${i === 0 ? "border-violet bg-violet" : "border-[#4a4d57]"}`}
+              className={`row-span-3 mt-0.5 ml-1.5 block h-[26px] w-10 -skew-x-24 rounded-[7px] border tablet:mt-0 tablet:mb-6 tablet:ml-3 tablet:h-[52px] tablet:w-[84px] tablet:rounded-[10px] ${i === 0 ? "border-tint-edge bg-tint" : "border-[#4a4d57]"}`}
             />
             <span className="font-mono text-[14px] leading-none">{versionOf(plan)}</span>
             <h3 className="mt-2.5 mb-1.5 text-[20px] leading-[1.2] font-medium tracking-[-.02em] text-bright">{title}</h3>
