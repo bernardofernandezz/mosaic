@@ -60,7 +60,7 @@ with stand-in agents.
 
 **Not certain.**
 
-- MOSAIC does not know whether an agent works or waits. That needs v0.1.0.
+- MOSAIC does not know whether an agent works or waits. That needs v0.0.2.
 - An agent that starts another one of the same kind directly, without a shell in between, looks like a launcher.
   Both count as one.
 

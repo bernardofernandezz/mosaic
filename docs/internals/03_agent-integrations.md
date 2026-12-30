@@ -56,7 +56,7 @@ December 2026.
 
 ### Sessions and activity
 
-This is the ground for v0.1.0.
+This is the ground for v0.0.2.
 
 - **A stopped turn is not an idle session.** The `Stop` payload of Claude Code includes `background_tasks` and
   `session_crons`, so a consumer can tell "done" from "waiting to be woken".

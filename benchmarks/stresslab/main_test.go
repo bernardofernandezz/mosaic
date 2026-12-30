@@ -10,7 +10,7 @@ import (
 func TestOptions(t *testing.T) {
 	good := options{modes: []string{"baseline"}, agents: 1, duration: time.Minute, runs: 1}
 	for want, change := range map[string]func(*options){
-		"needs MOSAIC v0.2.0":  func(o *options) { o.modes = []string{"baseline", "managed"} },
+		"needs MOSAIC v0.0.3":  func(o *options) { o.modes = []string{"baseline", "managed"} },
 		`unknown mode "none"`:  func(o *options) { o.modes = []string{"none"} },
 		"a run needs at least": func(o *options) { o.duration = period },
 		"must be at least 1":   func(o *options) { o.runs = 0 },
