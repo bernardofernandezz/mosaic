@@ -14,11 +14,11 @@ const sizes = {
   half: "text-[clamp(34px,3.6vw,50px)] leading-[1.02] tracking-[-.045em]",
 };
 
-export function Heading({ size = "normal", children, ...rest }: { size?: keyof typeof sizes } & ComponentProps<"h2">) {
+export function Heading({ size = "normal", as: Tag = "h2", children, ...rest }: { size?: keyof typeof sizes; as?: "h1" | "h2" } & ComponentProps<"h2">) {
   return (
-    <h2 className={`font-semibold text-balance text-bright ${sizes[size]}`} {...rest}>
+    <Tag className={`font-semibold text-balance text-bright ${sizes[size]}`} {...rest}>
       {children}
-    </h2>
+    </Tag>
   );
 }
 
